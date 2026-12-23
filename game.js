@@ -1,0 +1,97 @@
+
+const $=s=>document.querySelector(s),C=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h}),ctx=c=>c.getContext('2d'),stage=$('#stage'),g=ctx(stage),names=catalog[0].map(item=>item.name)
+const art=[]
+async function loadArt(directory){
+ const rows=await Promise.all(catalog.map(row=>Promise.all(row.map(async item=>{
+ if(!item.path)return null
+ let img=new Image(),url=item.path
+ if(directory){
+ let parts=item.path.split('/'),dir=directory
+ if(dir.name==='assets')parts.shift()
+ for(const folder of parts.slice(0,-1))dir=await dir.getDirectoryHandle(folder)
+ url=URL.createObjectURL(await (await dir.getFileHandle(parts.at(-1))).getFile())
+ }
+ img.src=url;await img.decode()
+ let c=C(img.width,img.height);ctx(c).drawImage(img,0,0)
+ if(directory)URL.revokeObjectURL(url)
+ return c
+ }))))
+ art.splice(0,art.length,...rows)
+}
+async function start(){try{await loadArt();render();danceButton.disabled=false}catch(e){$('#note').textContent='找不到圖片，請先解壓縮完整資料夾';console.error(e)}}
+const colors=settings.backgrounds,base=i=>[i,i,i,0,0,0,0,0,0],states=names.map((_,i)=>base(i)),hist=names.map(()=>[]),fav={}
+let id=0,tab=1,timer
+try{Object.assign(fav,JSON.parse(localStorage.candyV1))}catch{}
+function msg(s){clearTimeout(timer);$('#note').textContent=s;timer=setTimeout(()=>$('#note').textContent=names[id]+' 的試衣間',settings.messageMs)}
+function change(s){hist[id].push(states[id]);states[id]=s;render();animateDoll(true)}
+function set(k,v){let s=states[id].slice();s[k]=v;change(s)}
+function btn(parent,label,click,on=false,item){let a=document.createElement('button');a.onclick=click;a.className=on?'on':'';if(item)a.append(item.cloneNode());if(item?.getContext)ctx(a.firstChild).drawImage(item,0,0);else if(item)a.firstChild.textContent=item.textContent;a.title=label;a.setAttribute('aria-label',label);a.setAttribute('aria-pressed',String(on));if(!['#grid','#tabs'].includes(parent))a.append(label);$(parent).append(a);return a}
+function render(){
+stopDance()
+let s=states[id];clearTimeout(timer);$('#note').textContent=names[id]+' 的試衣間'
+for(let el of ['nav','#tabs','#grid','#extra'])$(el).replaceChildren()
+names.forEach((n,i)=>btn('nav',n,()=>{id=i;render()},i===id,art[0][i]))
+
+const pictures=[catalog[1][0].path,catalog[2][6].path,catalog[3][1].path,catalog[4][1].path,'assets/beauty.svg','assets/scene.svg']
+;['服裝','鞋子','頭飾','手拿','美容','背景'].forEach((name,i)=>{
+ const button=btn('#tabs',name,()=>{tab=i+1;render()},tab===i+1)
+ const icon=new Image();icon.alt='';icon.src=pictures[i];button.append(icon)
+})
+const removable=tab>=3&&tab<=5
+catalog[tab].forEach(({name},i)=>{
+ if(removable&&!i)return
+ const icon=document.createElement('span');icon.className='icon'
+ if(tab===6)icon.style.background=colors[i]
+ btn('#grid',name,()=>set(tab,removable&&s[tab]===i?0:i),s[tab]===i,art[tab]?.[i]||icon)
+})
+if(removable){
+ const clear=btn('#extra','✕',()=>set(tab,0))
+ clear.title=tab===5?'素顏':'拿下';clear.setAttribute('aria-label',clear.title)
+}
+if(tab===5||tab===1){let k=tab===5?7:8;settings.palette.forEach(({chip:c,name},i)=>{let a=btn('#extra',i?'':'↺',()=>set(k,i),s[k]===i);a.classList.add('swatch');a.style.background=c;a.title=name;a.setAttribute('aria-label',a.title)})}
+cancelAnimationFrame(frame);fx.clearRect(0,0,800,1000);draw(s);idle()}
+$('#random').onclick=()=>change([id,...[20,20,21,21,21,5,1,1].map(n=>Math.floor(Math.random()*n))])
+$('#undo').onclick=()=>{if(hist[id].length){states[id]=hist[id].pop();render()}else msg('已經是最初的造型囉')}
+$('#reset').onclick=()=>change(base(id))
+$('#save').onclick=()=>{fav[id]=states[id];try{localStorage.candyV1=JSON.stringify(fav);msg('已收藏 '+names[id]+' 的這套穿搭 ♡')}catch{msg('本次遊戲已收藏')}}
+$('#restore').onclick=()=>fav[id]?change(fav[id]):msg('先幫這隻娃娃收藏一套吧！')
+$('#photo').onclick=async()=>{
+ let a=document.createElement('a')
+ try{a.href=stage.toDataURL()}catch{
+ if(!window.showDirectoryPicker)return alert('請使用 Edge 或 Chrome 開啟遊戲來存照片。')
+ if(!confirm('瀏覽器需要讀取本機圖片才能合成照片。請選遊戲裡的 assets 資料夾，這次遊戲只需選一次。'))return
+ try{let dir=await window.showDirectoryPicker({mode:'read'});await loadArt(dir);stage.width=800;render();a.href=stage.toDataURL()}catch(e){if(e.name!=='AbortError')alert('請選擇遊戲內的 assets 資料夾。');return}
+ }
+ a.download=names[id]+'的穿搭.png';a.click()
+}
+
+function draw(s,parts=null){
+let g=parts?parts.back:ctx(stage)
+let [i,out,shoe,hat,prop,face,bg,hair,hue]=s
+function oval(x,y,w,h,c){g.fillStyle=c;g.beginPath();g.ellipse(x,y,w,h,0,0,7);g.fill()}
+function stamp(c,x,y,size){g.drawImage(c,x-size/2,y-size/2,size,size)}
+let grad=g.createLinearGradient(0,0,0,1000);grad.addColorStop(0,colors[bg]);grad.addColorStop(1,'#fff5e9');g.fillStyle=grad;g.fillRect(0,0,800,1000)
+for(let j=0;j<50;j++)oval((j*173)%800,(j*97)%1000,6,6,'#ffffff88')
+for(let j=0;j<9;j++)oval(j*100,0,69,56,'#ffffffaa')
+for(let [x,y] of [[99,240],[710,390],[125,673],[670,780]])stamp(art[7][0],x,y,48)
+oval(400,899,315,65,'#c583932f');oval(400,881,315,63,'white');oval(400,881,291,51,colors[bg]);oval(400,879,181,30,'#8a524628')
+if(!parts)for(let x of [342,458]){oval(x,755,47,100,'#edd2c1');oval(x,767,44,94,'#fffbf3')}
+function layer(a,y,w,h,k){g.save();if(k)g.filter='hue-rotate('+settings.palette[k].hue+'deg)';g.drawImage(a,400-w/2,y,w,h);g.restore()}
+let a=art[2][shoe];if(!parts)layer(a,884-119,235,119)
+if(parts)g=parts.body
+a=art[1][out];layer(a,453,Math.min(532,310*a.width/a.height),320,hue)
+if(prop)stamp(art[4][prop],584,645,128)
+if(parts)g=parts.head
+a=art[0][i];let w=Math.min(556,440*a.width/a.height),h=w*a.height/a.width,y=492-h+(i===17?85:i===10?14:0);let cheek=y+h-h*[.21,.20,.21,.22,.20,.21,.17,.21,.20,.21,.21,.19,.22,.20,.20,.21,.20,.36,.21,.22][i];if(hair){
+ let c=C(a.width,a.height),d=ctx(c)
+ d.drawImage(a,0,0);d.globalCompositeOperation='source-atop'
+ d.translate(a.width/2,(cheek-y-30)*a.height/h);d.scale(a.width*.32,125*a.height/h)
+ let tint=d.createRadialGradient(0,0,.86,0,0,1.11)
+ tint.addColorStop(0,'transparent');tint.addColorStop(1,settings.palette[hair].hair+'78')
+ d.fillStyle=tint;d.fillRect(-8,-8,16,16);a=c
+}
+headBox={y,w,h};layer(a,y,w,h,0)
+if(hat)stamp(art[3][hat],400,Math.max(75,y+40),120)
+if(face)for(let j of [-1,1]){let x=400+w*[.22,.20,.22,.19,.235,.245,.29,.265,.20,.23,.20,.24,.24,.18,.20,.23,.23,.20,.24,.21][i]*j;if(face<3)oval(x,cheek,31,17,face===1?'#fa447b77':'#ff874e88');else stamp(art[5][face],x,cheek,40)}
+}
+

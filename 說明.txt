@@ -1,0 +1,11 @@
+糖果夢幻衣櫥 20 人版
+完整解壓縮後，用 Edge 或 Chrome 開啟 index.html。請保留 assets 與其他檔案的相對位置。
+直接開檔時，首次存照片請依瀏覽器提示選取遊戲內的 assets 資料夾，授權讀取。若使用網站伺服器提供遊戲，則不需要此步驟。
+每位娃娃各可收藏一套，收藏保存在目前的瀏覽器。
+
+換圖方式
+assets/heads 是頭像，clothes 是服裝，shoes 是鞋子，hats 是頭飾，props 是手拿，makeup 是美容，effects 是星光。
+可將同名 PNG 替換成透明背景、相同比例的圖檔，重新整理即可。編輯 catalog.js 可更改名稱和路徑。
+game.js 負責操作與合成，style.css 負責版面。五種背景是程式繪製的漸層。
+編輯 setting.js 可調整表情、魔法、顏色與提示時間，存檔後按 Ctrl + F5 重新載入。
+點娃娃右下的音符開始跳舞，再點方塊停止。動作由 dance.js 控制，速度與幅度可在 setting.js 的 dance 區段調整。
