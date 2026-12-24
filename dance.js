@@ -7,8 +7,8 @@ function stopDance() {
   cancelAnimationFrame(danceFrame)
   danceFrame = 0
   danceButton.setAttribute('aria-pressed', 'false')
-  danceButton.title = '跳舞'
-  danceButton.setAttribute('aria-label', '跳舞')
+  danceButton.title = t('跳舞')
+  danceButton.setAttribute('aria-label', t('跳舞'))
   draw(states[id])
   idle()
 }
@@ -19,8 +19,8 @@ danceButton.onclick = () => {
   cancelAnimationFrame(frame)
   fx.clearRect(0, 0, 800, 1000)
   danceButton.setAttribute('aria-pressed', 'true')
-  danceButton.title = '停止跳舞'
-  danceButton.setAttribute('aria-label', '停止跳舞')
+  danceButton.title = t('停止跳舞')
+  danceButton.setAttribute('aria-label', t('停止跳舞'))
   const parts = {}
   for (const name of ['back','body','head']) parts[name] = ctx(C(800,1000))
   draw(states[id], parts)

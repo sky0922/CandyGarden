@@ -520,7 +520,7 @@ const catalog = [
   [
     {
       "name": "星光",
-      "path": "assets/effects/01.png"
+      "path": "assets/home/sparkle.png"
     }
   ]
 ]

@@ -1,0 +1,61 @@
+const roomData = {
+  bath: {
+    icon: 'bath', name: '浴室', colors: ['#a6e1ec','#fff6dc'],
+    tools: [['soap','洗澡'],['shampoo','洗頭'],['brush','刷牙'],['shower','沖水'],['duck','小鴨']]
+  },
+  bed: {
+    icon: 'bed', name: '臥室', colors: ['#ad9ade','#ffe2d6'],
+    tools: [['pajamas','換睡衣'],['quilt','蓋被子'],['bear','抱小熊'],['moon','睡覺'],['sun','起床']]
+  },
+  beauty: {
+    icon: 'beauty', name: '化妝間', colors: ['#fab8cf','#fff1cf'],
+    tools: [['comb','梳頭'],['palette','染髮'],['blush','腮紅'],['bow','髮飾'],['polish','擦指甲油'],['sponge','卸妝']]
+  },
+  cook: {
+    icon: 'cook', name: '廚房', colors: ['#ffe0a4','#fff7e9'],
+    tools: [['cake','草莓蛋糕'],['curry','咖哩飯'],['shake','草莓奶昔']]
+  },
+  play: {
+    icon: 'bear', name: '遊戲室', colors: ['#b1dbf9','#fff1c5'],
+    tools: [['ball','踢球'],['car','小汽車'],['bear','抱小熊'],['bubble','戳泡泡'],['blocks','疊積木']]
+  },
+  garden: {
+    icon: 'tulip', name: '花園', colors: ['#87d9f6','#fffee1'],
+    tools: [['tulip','種花'],['berry','種草莓'],['watering','澆水'],['basket','採收'],['bunny','餵兔子']]
+  }
+}
+
+const homeSettings = {
+  magic: {
+    popMs: 720,
+    colors: ['#ff9fc6','#ffeb86','#95f5ef','#ccaaff','#ffffff']
+  },
+  actionMs: 1100,
+  polish: ['#f95b89','#b387f6','#56caac','#ffad46'],
+  kitchenSpots: [82, 208, 695],
+  recipes: [
+    {steps:['flour','egg','berry'], appliance:'oven', dish:[0,0]},
+    {steps:['rice','carrot','potato'], appliance:'pot', dish:[1,5]},
+    {steps:['berry','bottle','ice'], appliance:'blender', dish:[3,3]}
+  ],
+  ingredients: {
+    flour:'麵粉', egg:'雞蛋', berry:'草莓', rice:'白飯', carrot:'紅蘿蔔',
+    potato:'馬鈴薯', bottle:'牛奶', ice:'冰塊', oven:'烤蛋糕', pot:'煮咖哩', blender:'打奶昔'
+  },
+  blocks: ['coral','yellow','mint','lilac','coral'],
+  // 手部原圖中的指甲中心與傾斜角度（弧度）。
+  nails: [[111,298,-.76],[205,114,-.25],[316,75,0],[432,107,.24],[518,205,.57]],
+  bubbles: [[151,220],[649,233],[165,539],[635,539],[400,668]],
+  drift: {horizontal:55, vertical:74, speed:.48, hitRadius:103}
+}
+
+Object.assign(english, {
+  '浴室':'Bathroom','臥室':'Bedroom','化妝間':'Salon','廚房':'Kitchen','遊戲室':'Playroom','花園':'Garden',
+  '洗澡':'Wash','洗頭':'Shampoo','刷牙':'Brush teeth','沖水':'Rinse','小鴨':'Rubber duck',
+  '換睡衣':'Change pajamas','蓋被子':'Toggle blanket','抱小熊':'Hug teddy','睡覺':'Sleep','起床':'Wake up',
+  '梳頭':'Brush hair','染髮':'Hair color','腮紅':'Blush','髮飾':'Hair accessory','擦指甲油':'Paint nails','卸妝':'Clear styling',
+  '攪拌':'Mix','端上桌':'Serve','踢球':'Kick ball','小汽車':'Toy car','戳泡泡':'Pop bubbles','疊積木':'Stack blocks',
+  '種花':'Plant tulips','種草莓':'Plant strawberries','澆水':'Water','採收':'Harvest','餵兔子':'Feed bunny',
+  '關閉':'Close','選料理':'Choose a dish','麵粉':'Flour','雞蛋':'Egg','白飯':'Rice',
+  '紅蘿蔔':'Carrot','馬鈴薯':'Potato','冰塊':'Ice','烤蛋糕':'Bake cake','煮咖哩':'Cook curry','打奶昔':'Blend shake','房間':'Rooms'
+})

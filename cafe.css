@@ -1,0 +1,65 @@
+@media(max-width:600px){
+  header{height:auto;flex-direction:column;padding:6px 0 10px}
+  header h1{margin:0 0 5px}
+  header .bar{gap:5px}
+}
+#cafe{
+  width:min(920px,96vw);max-width:96vw;max-height:96dvh;padding:14px;
+  border:5px solid white;border-radius:28px;color:#763d50;background:#fff7ee;
+  box-shadow:0 20px 70px #62254850
+}
+#cafe::backdrop{background:#55233988}
+.cafeTitle,.appetite,#courses{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.cafeTitle{margin-bottom:12px;font-size:21px;color:#c03b62}
+.cafeTitle button{font-size:14px}
+.dining{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:16px}
+.booth{position:relative;border-radius:20px;overflow:hidden;background:#ffe2db}
+.booth::before{
+  content:"";position:absolute;inset:0 0 auto;height:7%;
+  background:repeating-linear-gradient(90deg,#ff879e 0 10%,#fff8e4 10% 20%);
+  box-shadow:0 5px 0 #ad576526;border-radius:0 0 16px 16px
+}
+#guest{display:block;width:100%;height:auto}
+.cloth{
+  position:absolute;inset:74% 0 0;display:grid;place-items:center;
+  background:linear-gradient(90deg,#fff7 50%,transparent 50%) 0 0/32px 32px,
+  linear-gradient(#fff7 50%,transparent 50%) 0 0/32px 32px,#ff99a3;border-top:5px solid white
+}
+#plate{width:48%;height:80%;border-radius:50%;border:4px double #efb86a;padding:0;touch-action:none;line-height:1}
+#plate,#morsel{user-select:none;cursor:grab}
+#morsel{position:fixed;pointer-events:none;transform:translate(-50%,-50%)}
+#fullness{flex:1;min-width:0;accent-color:#e75380}
+#reaction{color:#bd4069;margin:12px 0;text-align:center}
+#courses button{flex:1;padding:8px 0;font-size:14px}
+#dishes{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:16px 0}
+#dishes button{font-size:13px;padding:8px 0}
+#dishes span{display:block;font-size:clamp(28px,5vw,46px)}
+#dishes [aria-pressed=true]{outline:3px solid #f77da0;background:#ffe4eb}
+.menu small{display:block;text-align:center}
+@media(max-width:720px){
+  #cafe{padding:8px}
+  .dining{grid-template-columns:1fr;gap:8px}
+  .booth{width:min(100%,40dvh);margin:auto}
+  #dishes{gap:6px;margin:10px 0}
+  #dishes button{font-size:12px;padding:4px 0}
+  #reaction{margin:5px 0}
+}
+.language {
+  font: bold 14px sans-serif;
+  border: 2px solid #f6b4c5;
+  border-radius: 18px;
+  padding: 7px;
+  color: #873d57;
+  background: white;
+}
+html:lang(en) nav button {font-size:clamp(10px,3vw,12px);min-width:0}
+html:lang(en) nav {overflow-x:auto}
+html:lang(en) #dishes button {overflow-wrap:anywhere}
+html:lang(en) h1 {letter-spacing:0}
+@media(max-width:780px){
+  header{height:auto;flex-direction:column;padding:6px 0 10px}
+  header h1{margin:0 0 5px}
+  header .bar{gap:6px}
+  header .bar button,.language,.cafeTitle button{font-size:12px;padding:7px 5px}
+  .cafeTitle{font-size:16px}
+}

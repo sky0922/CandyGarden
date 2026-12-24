@@ -1,0 +1,69 @@
+#rooms,#tools,.roomTop{display:flex;align-items:center;justify-content:center;gap:clamp(3px,1vw,12px)}
+#rooms{margin:5px auto 13px}
+#rooms button,#tools button,.roomTop button,#leave,header .bar button,footer button{
+  display:grid;place-items:center;padding:0;width:clamp(38px,12vw,64px);height:clamp(42px,12vw,58px);
+  font-size:clamp(24px,7vw,34px);border:2px solid white;border-radius:32%
+}
+#rooms button:nth-child(3n+1){background:#fff1c4}
+#rooms button:nth-child(3n+2){background:#dbf7ff}
+#rooms button:nth-child(3n){background:#f0e6ff}
+header .bar button,footer button,#leave,.roomTop button{width:44px;height:42px;font-size:23px}
+#home{
+  width:min(96vw,65dvh,610px);max-width:96vw;max-height:98dvh;
+  padding:10px;border:4px solid white;border-radius:28px;background:#fff6ef;color:#91415e
+}
+#home::backdrop{background:#51264788}
+.roomTop{justify-content:space-between;padding:0 4px 9px}
+#roomName{font-size:clamp(15px,4vw,21px)}
+#scene{display:block;width:100%;border-radius:20px;cursor:pointer;touch-action:manipulation}
+#tools{padding:10px 0 5px}
+#tools button{flex:1;max-width:72px;min-width:0}
+#tools button:disabled{opacity:.42;cursor:default}
+#tools button[aria-pressed=true]{background:#ffd2e3;border-color:#ff739e}
+#tools button.hint{outline:3px solid #f9ac3b;background:#fff0b7}
+#courses button{font-size:24px;padding:3px 0}
+#dishes button{font-size:0}
+#dishes span{font-size:clamp(32px,6vw,52px)}
+@media(max-width:780px){
+  header{flex-direction:row;padding:6px 0;gap:3px}
+  header h1{font-size:clamp(13px,3.6vw,18px);letter-spacing:0;margin:0}
+  header .bar{flex-wrap:nowrap}
+  header .bar button{width:36px;height:36px;font-size:20px}
+}
+@media(max-height:520px) and (orientation:landscape){
+  #home{width:min(94vw,125dvh)}
+  #scene{width:calc(85dvh - 52px);float:left}
+  #tools{display:grid;grid-template-columns:repeat(2,1fr);justify-items:center}
+  #tools button{height:clamp(36px,20dvh,60px)}
+}
+
+/* 圖示沿用獨立透明圖片，工具列留出手指可點擊的空間。 */
+.illustration{pointer-events:none;user-select:none;object-fit:contain;display:block}
+#rooms button,#tools button,.roomTop button,#leave,header .bar button,footer button{
+  position:relative;display:grid;place-items:center;
+  background:linear-gradient(#fffef9,#ffe5ed);
+  border:2px solid white;box-shadow:0 3px #e5aab7,0 5px 9px #9c44521a;
+}
+#rooms .illustration,#tools .illustration,header .illustration,footer .illustration,
+#back .illustration,#leave .illustration{
+  width:90%;height:90%;position:absolute;top:5%;left:5%
+}
+#back .illustration,#leave .illustration{width:68%;height:68%;top:16%;left:16%}
+#extra .illustration{width:24px;height:24px}
+#extra .swatch .illustration{width:19px;height:19px}
+#courses .illustration{width:100%;height:clamp(34px,5dvh,54px)}
+#dishes .illustration{width:100%;height:clamp(46px,8dvh,86px)}
+#plate .illustration,#morsel .illustration{width:1.15em;height:1.15em;margin:auto}
+#plate{display:grid;place-items:center}
+#tools button.hint{background:#fff2bb;outline:3px solid #f4b43c}
+#tools button.used{opacity:.55;box-shadow:none}
+#tools .used::after{content:"";position:absolute;inset:35% 0 0 35%;background:url(assets/home/check.png) center/contain no-repeat}
+#roomName,.cafeTitle strong,h1{display:flex;align-items:center;gap:6px}
+#roomName .illustration,.cafeTitle strong::before,h1::before{width:1.45em;height:1.45em}
+.cafeTitle strong::before,h1::before{content:"";background:url(assets/home/berry.png) center/contain no-repeat}
+h1::before{background-image:url(assets/home/bow.png)}
+#home[data-room="cook"] #tools button{max-width:86px}
+@media(max-width:380px){
+  header h1{font-size:12px;gap:2px}
+  header h1::before{display:none}
+}

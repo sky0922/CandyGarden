@@ -1,0 +1,357 @@
+// 各房間共用入口與工具列，房內進度按娃娃分開保存。
+{
+  const home = $('#home')
+  const scene = $('#scene')
+  const visits = new Map()
+  const layers = {}
+  let key, state, animation
+  for (const layer of ['back','body','head']) layers[layer] = ctx(C(800,1000))
+
+  // 圖示按鈕保留滑鼠提示與螢幕閱讀器名稱。
+  function label(button, icon, name) {
+    button.replaceChildren(picture(icon))
+    button.title = t(name)
+    button.setAttribute('aria-label', button.title)
+  }
+
+  // 只在第一次進入房間時建立初始狀態。
+  function initial() {
+    return {
+      bath: {}, bed: {pajamas:0}, beauty: {polish:-1},
+      cook: {recipe:-1, added:[], ready:false}, play: {toy:2, count:0, bubbles:[], tracks:[]},
+      garden: {crop:'tulip', growth:0}
+    }
+  }
+
+  // 重新取得娃娃分層，不修改衣櫥的收藏與照片。
+  function prepare() {
+    for (const layer of Object.values(layers)) layer.clearRect(0,0,800,1000)
+    const outfit = states[id].slice()
+    outfit[4] = 0
+    if (key === 'bath' || key === 'bed') outfit[3] = 0
+    draw(outfit, layers)
+  }
+
+  // 每顆泡泡分別抽取速度及起點，保留間隔，方便小朋友點選。
+  function createBubble([originX,originY]) {
+    return {
+      originX, originY, x:originX, y:originY,
+      phase:Math.random()*Math.PI*2,
+      speed:homeSettings.drift.speed*(.65+Math.random()*.65)
+    }
+  }
+
+  // 畫面與點擊共用最後繪製的座標，重新進房時從上次位置繼續。
+  function driftBubbles(seconds) {
+    const {horizontal,vertical} = homeSettings.drift
+    for (const bubble of state.bubbles) {
+      bubble.phase += seconds*bubble.speed
+      bubble.x = bubble.originX + horizontal*Math.sin(bubble.phase)
+      bubble.y = bubble.originY + vertical*Math.cos(bubble.phase*1.27)
+    }
+  }
+
+  // 只播放最新動作，避免快速點擊造成多組動畫重疊。
+  function animate(effect, ambientOnly = false) {
+    cancelAnimationFrame(animation)
+    const start = performance.now()
+    let previous = start
+    // 靜態偏好下仍短暫顯示操作結果。
+    function tick(now) {
+      if (!home.open) return
+      const floating = key === 'play' && state.toy === 3 && state.bubbles.length && !reduce.matches
+      if (floating) driftBubbles(Math.min(.08, Math.max(0, now-previous)/1000))
+      previous = now
+      const p = ambientOnly ? 1 : Math.min(1, Math.max(0, (now-start)/homeSettings.actionMs))
+      const ambient = !reduce.matches && roomMagic.active(key, state)
+      if (p === 1) state.comb = state.teeth = false
+      // 以完整路程的速度前進，途中折返時只走剩下的距離。
+      if (key === 'play' && state.toy < 2) {
+        const track = state.tracks[state.toy]
+        track.position = reduce.matches ? track.target :
+          track.start + Math.sign(track.target-track.start)*Math.min(p,Math.abs(track.target-track.start))
+      }
+      scenery(key, state, layers, reduce.matches ? 1 : p, p < 1 ? effect : '')
+      if (p < 1 || floating || ambient) animation = requestAnimationFrame(tick)
+    }
+    animation = requestAnimationFrame(tick)
+  }
+
+  // 洗澡增加水面泡沫，沖水清除額外泡沫與洗髮泡沫。
+  function wash(i) {
+    if (i === 0) state.soap = true
+    if (i === 1) state.hair = !state.hair
+    if (i === 2) state.teeth = true
+    if (i === 3) state.soap = state.hair = state.teeth = false
+    if (i === 4) state.duck = !state.duck
+    return i === 3 ? 'rinse' : ''
+  }
+
+  // 睡衣及棉被只在臥室生效。
+  function rest(i) {
+    if (i === 0) {
+      state.pajamas = state.pajamas === 1 ? 2 : 1
+      state.blanket = false
+    }
+    if (i === 1) state.blanket = !state.blanket
+    if (i === 2) state.teddy = !state.teddy
+    if (i === 3) state.sleep = state.blanket = true
+    if (i === 4) state.sleep = state.blanket = false
+    return state.sleep ? 'star' : 'hearts'
+  }
+
+  // 髮色、腮紅及髮飾共用衣櫥復原紀錄，指彩留在梳妝台。
+  function styleDoll(i) {
+    state.nailEffect = i === 4
+    const look = states[id].slice()
+    if (i === 0) state.comb = true
+    if (i === 1) look[7] = (look[7]+1)%settings.palette.length
+    if (i === 2) look[5] = look[5]%2+1
+    if (i === 3) look[3] = (look[3]+1)%catalog[3].length
+    if (i === 4) state.polish = (state.polish+1)%homeSettings.polish.length
+    if (i === 5) {
+      state.polish = -1
+      look[3] = look[5] = look[7] = 0
+    }
+    if ([1,2,3,5].includes(i)) {
+      change(look)
+      prepare()
+    }
+    return 'sparkle'
+  }
+
+  // 選餐後只顯示食材，再依序顯示烹調工具和送餐鍵。
+  function kitchenTools() {
+    const recipe = homeSettings.recipes[state.recipe]
+    if (!recipe) return roomData.cook.tools
+    const choices = [['undo','選料理']]
+    if (state.ready) choices.push(['cafe','端上桌'])
+    else if (state.added.length === recipe.steps.length) {
+      choices.push([recipe.appliance, homeSettings.ingredients[recipe.appliance]])
+    } else {
+      for (const item of recipe.steps) choices.push([item, homeSettings.ingredients[item]])
+    }
+    return choices
+  }
+
+  // 點一份食材就放入碗中，完成後送到同一位娃娃的餐盤。
+  function cook(i) {
+    const recipe = homeSettings.recipes[state.recipe]
+    state.falling = null
+    if (!recipe) {
+      state.recipe = i
+    } else if (i === 0 || state.ready) {
+      state.recipe = -1
+      state.added = []
+      state.ready = false
+      if (i !== 0) {
+        home.close()
+        document.dispatchEvent(new CustomEvent('candy-serve', {detail:recipe.dish}))
+        return
+      }
+    } else if (state.added.length === recipe.steps.length) {
+      state.ready = true
+    } else {
+      const item = recipe.steps[i-1]
+      if (!item || state.added.includes(item)) return
+      state.falling = item
+      state.added.push(item)
+    }
+    showTools()
+    return state.ready ? 'sparkle' : ''
+  }
+
+  // 重新選泡泡會補滿，積木疊到頂後可從頭再玩。
+  function play(i) {
+    roomMagic.clear()
+    state.toy = i
+    // 球和車分開記錄位置，0 是左端，1 是右端。
+    if (i < 2) {
+      const track = state.tracks[i] ??= {position:1, target:1}
+      track.start = track.position
+      track.target = 1-track.target
+    }
+    if (i === 3) state.bubbles = homeSettings.bubbles.map(createBubble)
+    if (i === 4) state.count = state.count%homeSettings.blocks.length+1
+    return 'star'
+  }
+
+  // 澆兩次水可採收，餵兔子不消耗作物。
+  function grow(i) {
+    if (i < 2) {
+      state.crop = roomData.garden.tools[i][0]
+      state.growth = 0
+    }
+    if (i === 2) state.growth = Math.min(2,state.growth+1)
+    if (i === 3 && state.growth === 2) {
+      state.harvest = state.crop
+      state.growth = 0
+    }
+    if (i === 4) state.fed = !state.fed
+    return i === 2 ? 'drop' : 'hearts'
+  }
+
+  // 黃框提示下一步，灰掉還不能執行的按鈕。
+  function guide() {
+    const tools = $('#tools').children
+    let selected, next
+    if (key === 'cook' && state.recipe >= 0) {
+      const recipe = homeSettings.recipes[state.recipe]
+      for (let i=1; i<tools.length; i++) {
+        const used = tools.length > 2 && state.added.includes(recipe.steps[i-1])
+        tools[i].disabled = used
+        tools[i].classList.toggle('used', used)
+        if (!used && !next) next = i
+      }
+    }
+    if (key === 'garden') {
+      selected = state.crop === 'tulip' ? 0 : 1
+      tools[2].disabled = state.growth === 2
+      tools[3].disabled = state.growth !== 2
+      next = state.growth === 2 ? 3 : 2
+    }
+    if (key === 'play') selected = state.toy
+    if (key === 'bed') next = state.sleep ? 4 : 3
+    if (key === 'bath' && (state.soap || state.hair)) next = 3
+    for (const [i, button] of Array.from(tools).entries()) {
+      if (selected !== undefined) button.setAttribute('aria-pressed', i === selected)
+      button.classList.toggle('hint', i === next)
+    }
+  }
+
+  // 觸發目前房間的指定工具。
+  function use(i) {
+    const actions = {bath:wash, bed:rest, beauty:styleDoll, cook, play, garden:grow}
+    const effect = actions[key](i)
+    if (!home.open) return
+    guide()
+    animate(effect)
+  }
+
+  // 建立工具按鈕，切換語言時沿用進度。
+  function showTools() {
+    const room = roomData[key]
+    home.dataset.room = key
+    $('#roomName').replaceChildren(picture(room.icon), t(room.name))
+    $('#tools').replaceChildren()
+    const choices = key === 'cook' ? kitchenTools() : room.tools
+    for (const [i, [icon, name]] of choices.entries()) {
+      const button = document.createElement('button')
+      label(button, icon, name)
+      button.onclick = use.bind(null,i)
+      $('#tools').append(button)
+    }
+    guide()
+  }
+
+  // 進房前停止跳舞，還原這位娃娃的上次進度。
+  function openRoom(roomKey) {
+    stopDance()
+    cancelAnimationFrame(animation)
+    key = roomKey
+    if (!visits.has(id)) visits.set(id, initial())
+    state = visits.get(id)[key]
+    prepare()
+    showTools()
+    home.showModal()
+    scenery(key, state, layers)
+    if (roomMagic.active(key,state) || (key === 'play' && state.toy === 3)) animate('', true)
+  }
+
+  // 點場景可直接操作常用工具，也能瞄準泡泡。
+  scene.onclick = function touch(event) {
+    if (key === 'play' && state.toy === 3) {
+      const x = event.offsetX*800/scene.clientWidth
+      const y = event.offsetY*840/scene.clientHeight
+      for (const [i, bubble] of state.bubbles.entries()) {
+        if (Math.hypot(bubble.x-x,bubble.y-y) > homeSettings.drift.hitRadius) continue
+        roomMagic.pop(bubble.x,bubble.y)
+        state.bubbles.splice(i,1)
+        animate(state.bubbles.length ? 'sparkle' : 'trophy')
+        return
+      }
+      if (!state.bubbles.length) use(3)
+      return
+    }
+    if (key === 'cook') {
+      const recipe = homeSettings.recipes[state.recipe]
+      if (!recipe) {
+        if (event.offsetY*840/scene.clientHeight < 475) return
+        const choice = Math.min(2, Math.floor(event.offsetX*3/scene.clientWidth))
+        use(choice)
+      } else {
+        const x = event.offsetX*800/scene.clientWidth
+        const y = event.offsetY*840/scene.clientHeight
+        if (y < 475) return
+        if (state.added.length === recipe.steps.length) {
+          use(1)
+          return
+        }
+        // 直接點桌上食材時依實際位置選取，點碗則放入下一份。
+        for (const [index, center] of homeSettings.kitchenSpots.entries()) {
+          if (Math.abs(center-x) < 63) {
+            use(index+1)
+            return
+          }
+        }
+        for (const [index, ingredient] of recipe.steps.entries()) {
+          if (!state.added.includes(ingredient)) {
+            use(index+1)
+            break
+          }
+        }
+      }
+      return
+    }
+    const defaults = {
+      bath:state.soap || state.hair ? 3 : 0, bed:state.sleep ? 4 : 3,
+      beauty:0,
+      play:state.toy, garden:state.growth === 2 ? 3 : 2
+    }
+    use(defaults[key])
+  }
+
+  // 入口共用餐廳的素材載入狀態。
+  function syncReady() {
+    for (const button of document.querySelectorAll('#rooms button:not(#visit)')) {
+      button.disabled = $('#visit').disabled
+    }
+  }
+
+  // 同步主要操作、房間與返回按鈕的雙語提示。
+  function translateHome() {
+    label($('#visit'),'cafe','餐廳')
+    label($('#random'),'dice','隨機搭配')
+    label($('#photo'),'camera','存照片')
+    label($('#undo'),'undo','上一步')
+    label($('#reset'),'reset','重新搭配')
+    label($('#save'),'save','收藏')
+    label($('#restore'),'gift','我的收藏')
+    label($('#leave'),'close','關閉')
+    label($('#back'),'close','關閉')
+    $('#rooms').setAttribute('aria-label', t('房間'))
+    for (const [name, room] of Object.entries(roomData)) {
+      label($('#room-'+name),room.icon,room.name)
+    }
+    if (home.open) showTools()
+  }
+
+  for (const name of Object.keys(roomData)) {
+    const button = document.createElement('button')
+    button.id = 'room-'+name
+    button.onclick = openRoom.bind(null,name)
+    $('#rooms').append(button)
+  }
+  $('#back').onclick = home.close.bind(home)
+  // 離開房間時移除暫時動作。
+  home.onclose = function finish() {
+    if (home.open || !state) return
+    roomMagic.clear()
+    cancelAnimationFrame(animation)
+    state.comb = state.teeth = false
+  }
+  document.addEventListener('candy-language',translateHome)
+  new MutationObserver(syncReady).observe($('#visit'),{attributes:true,attributeFilter:['disabled']})
+  translateHome()
+  syncReady()
+}
