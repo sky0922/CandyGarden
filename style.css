@@ -55,8 +55,50 @@ section>canvas{grid-area:1/1}#stage{cursor:pointer}#stage+canvas{pointer-events:
 #dance[aria-pressed=true] img{display:none}
 #dance[aria-pressed=true]::after{content:"";display:block;margin:auto;background:white;width:22px;height:22px;border-radius:5px}
 
-/* 30 款衣鞋在寬螢幕排成五列，手機保留每列五件的點按大小。 */
-@media(min-width:851px){
-  #grid:has(> button:nth-child(30)){grid-template-columns:repeat(6,minmax(0,1fr))}
-  #grid:has(> button:nth-child(30)) canvas{height:clamp(42px,calc(14vh - 37px),85px)}
+/* 娃娃與衣鞋都用相同的箭頭和頁面圓點。 */
+.doll-strip {
+  display:grid;
+  grid-template-columns:auto minmax(0,1fr) auto;
+  align-items:center;
+  gap:3px 7px;
+  margin-bottom:10px;
+  background:#fff9f2;
+  padding:4px 7px;
+  border-radius:26px;
+}
+.doll-strip nav {
+  margin:0;
+  padding:6px;
+  min-width:0;
+}
+.doll-strip nav button {
+  overflow-wrap:anywhere;
+}
+.page-arrow {
+  width:46px;
+  height:44px;
+  padding:5px;
+  border-radius:50%;
+}
+.page-arrow img {width:100%;height:100%}
+.previous img {transform:scaleX(-1)}
+.dots,#itemPages:not([hidden]) {
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:8px;
+}
+#dollDots {grid-column:2}
+.dots span {width:9px;height:9px;border-radius:50%;background:#f1cbd2}
+.dots .current {background:#de4879;width:20px;border-radius:8px}
+#itemPages {margin:0 0 9px;gap:18px}
+#itemPages .page-arrow {background:#fff0f3}
+@media(max-width:720px){
+  .doll-strip {padding:4px;gap:2px}
+  .doll-strip nav {grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+  .page-arrow {width:38px;height:42px;padding:4px}
+}
+@media(max-width:380px){
+  .doll-strip nav button {font-size:11px}
+  html:lang(en) .doll-strip nav button {font-size:0}
 }

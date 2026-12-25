@@ -1,8 +1,18 @@
 <!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>糖果夢幻衣櫥</title>
 <link rel="stylesheet" href="style.css"><link rel="stylesheet" href="cafe.css"><link rel="stylesheet" href="home.css"><header><h1>糖果夢幻衣櫥</h1><div class=bar><select class="language" id="language"></select><button id=random></button><button class=hot id=photo></button></div></header>
 <div id="rooms"><button id="visit" disabled></button></div>
-<nav></nav><main><section><canvas id=stage width=800 height=1000></canvas><div id=note>正在打開衣櫥…</div><button id="dance" disabled title="跳舞" aria-label="跳舞" aria-pressed="false"><img src="assets/home/dance.png" alt=""></button></section><article><div id=tabs></div><div id=grid></div><div id=extra class=bar></div><footer><button id=undo>↶ 上一步</button><button id=reset>重新搭配</button><button id=save>♡ 收藏</button><button id=restore>我的收藏</button></footer></article></main>
-<script src="pictures.js"></script><script src="setting.js"></script><script src="catalog.js"></script><script src="game.js"></script><script src="dance.js"></script><dialog id="cafe" aria-label="糖果小餐廳">
+<div class="doll-strip">
+  <button class="page-arrow previous" id="dollPrev"></button>
+  <nav></nav>
+  <button class="page-arrow" id="dollNext"></button>
+  <div id="dollDots" class="dots"></div>
+</div><main><section><canvas id=stage width=800 height=1000></canvas><div id=note>正在打開衣櫥…</div><button id="dance" disabled title="跳舞" aria-label="跳舞" aria-pressed="false"><img src="assets/home/dance.png" alt=""></button></section><article><div id=tabs></div><div id=grid></div>
+<div id="itemPages" hidden>
+  <button class="page-arrow previous" id="itemPrev"></button>
+  <div id="itemDots" class="dots"></div>
+  <button class="page-arrow" id="itemNext"></button>
+</div><div id=extra class=bar></div><footer><button id=undo>↶ 上一步</button><button id=reset>重新搭配</button><button id=save>♡ 收藏</button><button id=restore>我的收藏</button></footer></article></main>
+<script src="pictures.js"></script><script src="setting.js"></script><script src="catalog.js"></script><script src="wardrobe-pages.js"></script><script src="game.js"></script><script src="dance.js"></script><dialog id="cafe" aria-label="糖果小餐廳">
   <div class="cafeTitle"><strong>糖果小餐廳</strong><button id="leave">×</button></div>
   <div class="dining">
     <div class="booth">

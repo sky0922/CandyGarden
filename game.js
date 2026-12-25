@@ -34,18 +34,24 @@ async function start() {
     console.error(error)
   }
 }
-const colors=settings.backgrounds,base=i=>[i,i,i,0,0,0,0,0,0],states=names.map((_,i)=>base(i)),hist=names.map(()=>[]),fav={}
+const colors=settings.backgrounds
+// 新角色可指定預設衣鞋，舊角色沿用原本索引。
+function base(i) {
+  const outfit = catalog[0][i].outfit ?? i
+  return [i,outfit,outfit,0,0,0,0,0,0]
+}
+const states=names.map((_,i)=>base(i)),hist=names.map(()=>[]),fav={}
 let id=0,tab=1,timer
 try{Object.assign(fav,JSON.parse(localStorage.candyV1))}catch{}
 function msg(s){clearTimeout(timer);$('#note').textContent=s;timer=setTimeout(()=>$('#note').textContent=t('{name} 的試衣間',t(names[id])),settings.messageMs)}
-function change(s){hist[id].push(states[id]);states[id]=s;render();animateDoll(true)}
+function change(s){hist[id].push(states[id]);states[id]=s;revealLook();render();animateDoll(true)}
 function set(k,v){let s=states[id].slice();s[k]=v;change(s)}
 function btn(parent,label,click,on=false,item){let a=document.createElement('button');label=t(label);a.onclick=click;a.className=on?'on':'';if(item)a.append(item.cloneNode());if(item?.getContext)ctx(a.firstChild).drawImage(item,0,0);else if(item)a.firstChild.textContent=item.textContent;a.title=label;a.setAttribute('aria-label',label);a.setAttribute('aria-pressed',String(on));if(!['#grid','#tabs'].includes(parent))a.append(label);$(parent).append(a);return a}
 function render(){
 stopDance()
 let s=states[id];clearTimeout(timer);$('#note').textContent=t('{name} 的試衣間',t(names[id]))
-for(let el of ['nav','#tabs','#grid','#extra'])$(el).replaceChildren()
-names.forEach((n,i)=>btn('nav',n,()=>{id=i;render()},i===id,art[0][i]))
+for(let el of ['#tabs','#grid','#extra'])$(el).replaceChildren()
+showDolls()
 
 const pictures=['dress','shoes','crown','purse','lipstick','scene'].map(picturePath)
 ;['服裝','鞋子','頭飾','手拿','美容','背景'].forEach((name,i)=>{
@@ -53,12 +59,7 @@ const pictures=['dress','shoes','crown','purse','lipstick','scene'].map(pictureP
  const icon=new Image();icon.alt='';icon.src=pictures[i];button.append(icon)
 })
 const removable=tab>=3&&tab<=5
-catalog[tab].forEach(({name},i)=>{
- if(removable&&!i)return
- const icon=document.createElement('span');icon.className='icon'
- if(tab===6)icon.style.background=colors[i]
- btn('#grid',name,()=>set(tab,removable&&s[tab]===i?0:i),s[tab]===i,art[tab]?.[i]||icon)
-})
+showItems()
 if(removable){
  const clear=btn('#extra','✕',()=>set(tab,0))
  clear.replaceChildren(picture('close'))
@@ -67,7 +68,7 @@ if(removable){
 if(tab===5||tab===1){let k=tab===5?7:8;settings.palette.forEach(({chip:c,name},i)=>{let a=btn('#extra',i?'':'↺',()=>set(k,i),s[k]===i);a.classList.add('swatch');if(!i)a.replaceChildren(picture('reset'));a.style.background=c;a.title=t(name);a.setAttribute('aria-label',a.title)})}
 cancelAnimationFrame(frame);fx.clearRect(0,0,800,1000);draw(s);idle()}
 $('#random').onclick=()=>change([id,...[catalog[1].length,catalog[2].length,21,21,21,colors.length,1,1].map(n=>Math.floor(Math.random()*n))])
-$('#undo').onclick=()=>{if(hist[id].length){states[id]=hist[id].pop();render()}else msg(t('已經是最初的造型囉'))}
+$('#undo').onclick=()=>{if(hist[id].length){states[id]=hist[id].pop();revealLook();render()}else msg(t('已經是最初的造型囉'))}
 $('#reset').onclick=()=>change(base(id))
 $('#save').onclick=()=>{fav[id]=states[id];try{localStorage.candyV1=JSON.stringify(fav);msg(t('已收藏 {name} 的這套穿搭 ♡',t(names[id])))}catch{msg(t('本次遊戲已收藏'))}}
 $('#restore').onclick=()=>fav[id]?change(fav[id]):msg(t('先幫這隻娃娃收藏一套吧！'))
@@ -107,7 +108,7 @@ if(parts)g=parts.body
 a=art[1][out];layer(a,453,Math.min(532,310*a.width/a.height),320,hue)
 if(prop)drawProp(g,out,prop)
 if(parts)g=parts.head
-a=art[0][i];let w=Math.min(556,440*a.width/a.height),h=w*a.height/a.width,y=492-h+(i===17?85:i===10?14:0);let cheek=y+h-h*[.21,.20,.21,.22,.20,.21,.17,.21,.20,.21,.21,.19,.22,.20,.20,.21,.20,.36,.21,.22][i];if(hair){
+a=art[0][i];let w=Math.min(556,440*a.width/a.height),h=w*a.height/a.width,y=492-h+(catalog[0][i].neckOffset ?? (i===17?85:i===10?14:0));let cheek=y+h-h*[.21,.20,.21,.22,.20,.21,.17,.21,.20,.21,.21,.19,.22,.20,.20,.21,.20,.36,.21,.22,.32,.15,.25,.14,.13,.24,.22,.14,.22,.26][i];if(hair){
  let c=C(a.width,a.height),d=ctx(c)
  d.drawImage(a,0,0);d.globalCompositeOperation='source-atop'
  d.translate(a.width/2,(cheek-y-30)*a.height/h);d.scale(a.width*.32,125*a.height/h)
@@ -117,5 +118,5 @@ a=art[0][i];let w=Math.min(556,440*a.width/a.height),h=w*a.height/a.width,y=492-
 }
 headBox={y,w,h};layer(a,y,w,h,0)
 if(hat)stamp(art[3][hat],400,Math.max(75,y+40),120)
-if(face)for(let j of [-1,1]){let x=400+w*[.22,.20,.22,.19,.235,.245,.29,.265,.20,.23,.20,.24,.24,.18,.20,.23,.23,.20,.24,.21][i]*j;if(face<3)oval(x,cheek,31,17,face===1?'#fa447b77':'#ff874e88');else stamp(art[5][face],x,cheek,40)}
+if(face)for(let j of [-1,1]){let x=400+w*[.22,.20,.22,.19,.235,.245,.29,.265,.20,.23,.20,.24,.24,.18,.20,.23,.23,.20,.24,.21,.22,.19,.22,.20,.20,.23,.18,.22,.18,.23][i]*j;if(face<3)oval(x,cheek,31,17,face===1?'#fa447b77':'#ff874e88');else stamp(art[5][face],x,cheek,40)}
 }

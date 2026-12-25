@@ -1,5 +1,16 @@
 // 以中文原文對應英文。
 const english = {
+  "上一頁":"Previous page", "下一頁":"Next page", "選娃娃":"Choose a doll",
+  "小浪":"Ripple", "鯨魚泡泡":"Whale Hoodie", "小鯨魚球鞋":"Whale Sneakers",
+  "甜圈":"Dottie", "甜甜圈派對":"Donut Party", "糖霜舞鞋":"Icing Shoes",
+  "虎虎":"Tiggy", "虎斑背帶褲":"Tiger Overalls", "虎掌靴":"Tiger Boots",
+  "阿奇":"Archie", "閃電小英雄":"Lightning Hero", "閃電飛靴":"Lightning Boots",
+  "麥麥":"Wheatley", "格紋風衣":"Plaid Trench Coat", "格紋短靴":"Plaid Ankle Boots",
+  "銀銀":"Silver", "棒球外套":"Varsity Jacket", "棒球鞋":"Baseball Sneakers",
+  "栗子":"Chestnut", "小小技師":"Little Mechanic", "工具袋靴":"Tool Pocket Boots",
+  "小芽":"Sprout", "森林鈴蘭":"Forest Bells", "蕨葉鞋":"Fern Shoes",
+  "星漪":"Marina", "星海浪花":"Starry Waves", "浪花鞋":"Seafoam Shoes",
+  "啾啾":"Pip", "向陽花田":"Sunflower Meadow", "向陽花鞋":"Sunflower Shoes",
   "珍珠人魚": "Pearl Mermaid", "貝殼珍珠鞋": "Pearl Shell Shoes",
   "草莓兔兔": "Strawberry Bunny", "兔兔格紋鞋": "Gingham Bunny Shoes",
   "月夜魔法師": "Midnight Wizard", "月牙魔法靴": "Crescent Moon Boots",

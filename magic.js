@@ -10,7 +10,12 @@ const features=[
  [37,124,18,22,'#f78b39',152,12],[34,119,16,25,'#b5adb3',154,10],
  [32,132,18,23,'#edab7f',156,10],[32,127,16,24,'#fff1df',153,8],
  [43,121,19,22,'#fff8f4',144,13],[35,108,19,21,'#ffcaac',130,11],
- [38,127,18,24,'#ffead2',153,10],[36,110,16,18,'#ffb845',136,12]
+ [38,127,18,24,'#ffead2',153,10],[36,110,16,18,'#ffb845',136,12],
+ [34,108,18,23,'#cbe9e7',150,13],[30,130,20,21,'#ffc59e',161,11],
+ [36,118,21,23,'#ffb66f',159,14],[32,136,21,22,'#b56544',169,12],
+ [31,140,20,22,'#ffd5ae',169,12],[36,121,22,24,'#eee2de',158,14],
+ [28,127,18,22,'#ca8055',160,11],[34,136,22,21,'#e8a675',168,13],
+ [28,125,19,22,'#ffd3ba',158,10],[36,125,20,21,'#ffde7c',149,12]
 ]
 function expression(d,i,blink,smile){
  const [space,y,rx,ry,color,mouth,mw]=features[i]
@@ -119,4 +124,3 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){stopDance(
 reduce.addEventListener('change',()=>{if(!reduce.matches)idle()})
 if(spellConfig.onClick)stage.addEventListener('click',()=>animateDoll(true))
 start()
-

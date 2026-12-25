@@ -79,6 +79,66 @@ const catalog = [
     {
       "name": "暖暖",
       "path": "assets/heads/20.png"
+    },
+    {
+      "name": "小浪",
+      "path": "assets/heads/21.png",
+      "outfit": 30,
+      "neckOffset": 6
+    },
+    {
+      "name": "甜圈",
+      "path": "assets/heads/22.png",
+      "outfit": 31,
+      "neckOffset": 25
+    },
+    {
+      "name": "虎虎",
+      "path": "assets/heads/23.png",
+      "outfit": 32,
+      "neckOffset": 5
+    },
+    {
+      "name": "阿奇",
+      "path": "assets/heads/24.png",
+      "outfit": 33,
+      "neckOffset": 5
+    },
+    {
+      "name": "麥麥",
+      "path": "assets/heads/25.png",
+      "outfit": 34,
+      "neckOffset": 5
+    },
+    {
+      "name": "銀銀",
+      "path": "assets/heads/26.png",
+      "outfit": 35,
+      "neckOffset": 6
+    },
+    {
+      "name": "栗子",
+      "path": "assets/heads/27.png",
+      "outfit": 36,
+      "neckOffset": 22
+    },
+    {
+      "name": "小芽",
+      "path": "assets/heads/28.png",
+      "outfit": 37,
+      "neckOffset": 7
+    },
+    {
+      "name": "星漪",
+      "path": "assets/heads/29.png",
+      "outfit": 38,
+      "neckOffset": 22
+    },
+    {
+      "name": "啾啾",
+      "path": "assets/heads/30.png",
+      "outfit": 39,
+      "neckOffset": 6
     }
   ],
   [
@@ -202,6 +262,46 @@ const catalog = [
     {
       "name": "白天鵝公主",
       "path": "assets/clothes/30.png"
+    },
+    {
+      "name": "鯨魚泡泡",
+      "path": "assets/clothes/31.png"
+    },
+    {
+      "name": "甜甜圈派對",
+      "path": "assets/clothes/32.png"
+    },
+    {
+      "name": "虎斑背帶褲",
+      "path": "assets/clothes/33.png"
+    },
+    {
+      "name": "閃電小英雄",
+      "path": "assets/clothes/34.png"
+    },
+    {
+      "name": "格紋風衣",
+      "path": "assets/clothes/35.png"
+    },
+    {
+      "name": "棒球外套",
+      "path": "assets/clothes/36.png"
+    },
+    {
+      "name": "小小技師",
+      "path": "assets/clothes/37.png"
+    },
+    {
+      "name": "森林鈴蘭",
+      "path": "assets/clothes/38.png"
+    },
+    {
+      "name": "星海浪花",
+      "path": "assets/clothes/39.png"
+    },
+    {
+      "name": "向陽花田",
+      "path": "assets/clothes/40.png"
     }
   ],
   [
@@ -324,6 +424,46 @@ const catalog = [
     {
       "name": "天鵝羽毛鞋",
       "path": "assets/shoes/30.png"
+    },
+    {
+      "name": "小鯨魚球鞋",
+      "path": "assets/shoes/31.png"
+    },
+    {
+      "name": "糖霜舞鞋",
+      "path": "assets/shoes/32.png"
+    },
+    {
+      "name": "虎掌靴",
+      "path": "assets/shoes/33.png"
+    },
+    {
+      "name": "閃電飛靴",
+      "path": "assets/shoes/34.png"
+    },
+    {
+      "name": "格紋短靴",
+      "path": "assets/shoes/35.png"
+    },
+    {
+      "name": "棒球鞋",
+      "path": "assets/shoes/36.png"
+    },
+    {
+      "name": "工具袋靴",
+      "path": "assets/shoes/37.png"
+    },
+    {
+      "name": "蕨葉鞋",
+      "path": "assets/shoes/38.png"
+    },
+    {
+      "name": "浪花鞋",
+      "path": "assets/shoes/39.png"
+    },
+    {
+      "name": "向陽花鞋",
+      "path": "assets/shoes/40.png"
     }
   ],
   [
