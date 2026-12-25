@@ -5,7 +5,7 @@ const roomData = {
   },
   bed: {
     icon: 'bed', name: '臥室', colors: ['#ad9ade','#ffe2d6'],
-    tools: [['pajamas','換睡衣'],['quilt','蓋被子'],['bear','抱小熊'],['moon','睡覺'],['sun','起床']]
+    tools: [['pajamas','換睡衣'],['quilt','換棉被'],['bear','抱小熊'],['moon','睡覺'],['sun','起床']]
   },
   beauty: {
     icon: 'beauty', name: '化妝間', colors: ['#fab8cf','#fff1cf'],
@@ -30,6 +30,8 @@ const homeSettings = {
     popMs: 720,
     colors: ['#ff9fc6','#ffeb86','#95f5ef','#ccaaff','#ffffff']
   },
+  quilts: ['duvet', 'bear-quilt'],
+  quiltTop: 556,
   actionMs: 1100,
   polish: ['#f95b89','#b387f6','#56caac','#ffad46'],
   kitchenSpots: [82, 208, 695],
@@ -52,7 +54,7 @@ const homeSettings = {
 Object.assign(english, {
   '浴室':'Bathroom','臥室':'Bedroom','化妝間':'Salon','廚房':'Kitchen','遊戲室':'Playroom','花園':'Garden',
   '洗澡':'Wash','洗頭':'Shampoo','刷牙':'Brush teeth','沖水':'Rinse','小鴨':'Rubber duck',
-  '換睡衣':'Change pajamas','蓋被子':'Toggle blanket','抱小熊':'Hug teddy','睡覺':'Sleep','起床':'Wake up',
+  '換睡衣':'Change pajamas','換棉被':'Change quilt','抱小熊':'Hug teddy','睡覺':'Sleep','起床':'Wake up',
   '梳頭':'Brush hair','染髮':'Hair color','腮紅':'Blush','髮飾':'Hair accessory','擦指甲油':'Paint nails','卸妝':'Clear styling',
   '攪拌':'Mix','端上桌':'Serve','踢球':'Kick ball','小汽車':'Toy car','戳泡泡':'Pop bubbles','疊積木':'Stack blocks',
   '種花':'Plant tulips','種草莓':'Plant strawberries','澆水':'Water','採收':'Harvest','餵兔子':'Feed bunny',

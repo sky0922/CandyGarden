@@ -108,7 +108,8 @@ const catalog = [
     },
     {
       "name": "小鴨雨衣",
-      "path": "assets/clothes/07.png"
+      "path": "assets/clothes/07.png",
+      "crop": [44, 0, 332, 310]
     },
     {
       "name": "甜點師",
@@ -161,6 +162,46 @@ const catalog = [
     {
       "name": "太空人",
       "path": "assets/clothes/20.png"
+    },
+    {
+      "name": "珍珠人魚",
+      "path": "assets/clothes/21.png"
+    },
+    {
+      "name": "草莓兔兔",
+      "path": "assets/clothes/22.png"
+    },
+    {
+      "name": "月夜魔法師",
+      "path": "assets/clothes/23.png"
+    },
+    {
+      "name": "檸檬野餐",
+      "path": "assets/clothes/24.png"
+    },
+    {
+      "name": "小瓢蟲",
+      "path": "assets/clothes/25.png"
+    },
+    {
+      "name": "牛仔小熊",
+      "path": "assets/clothes/26.png"
+    },
+    {
+      "name": "紫藤花仙子",
+      "path": "assets/clothes/27.png"
+    },
+    {
+      "name": "恐龍探險家",
+      "path": "assets/clothes/28.png"
+    },
+    {
+      "name": "奶油橘貓",
+      "path": "assets/clothes/29.png"
+    },
+    {
+      "name": "白天鵝公主",
+      "path": "assets/clothes/30.png"
     }
   ],
   [
@@ -243,6 +284,46 @@ const catalog = [
     {
       "name": "太空靴",
       "path": "assets/shoes/20.png"
+    },
+    {
+      "name": "貝殼珍珠鞋",
+      "path": "assets/shoes/21.png"
+    },
+    {
+      "name": "兔兔格紋鞋",
+      "path": "assets/shoes/22.png"
+    },
+    {
+      "name": "月牙魔法靴",
+      "path": "assets/shoes/23.png"
+    },
+    {
+      "name": "檸檬蝴蝶結鞋",
+      "path": "assets/shoes/24.png"
+    },
+    {
+      "name": "瓢蟲點點鞋",
+      "path": "assets/shoes/25.png"
+    },
+    {
+      "name": "小熊牛仔鞋",
+      "path": "assets/shoes/26.png"
+    },
+    {
+      "name": "紫藤花瓣鞋",
+      "path": "assets/shoes/27.png"
+    },
+    {
+      "name": "恐龍探險靴",
+      "path": "assets/shoes/28.png"
+    },
+    {
+      "name": "橘貓肉球鞋",
+      "path": "assets/shoes/29.png"
+    },
+    {
+      "name": "天鵝羽毛鞋",
+      "path": "assets/shoes/30.png"
     }
   ],
   [
@@ -515,7 +596,22 @@ const catalog = [
     },
     {
       "name": "蜜桃橙"
-    }
+    },
+    { "name": "草莓牛奶" },
+    { "name": "珊瑚紅" },
+    { "name": "杏桃糖" },
+    { "name": "檸檬黃" },
+    { "name": "香草奶霜" },
+    { "name": "青蘋果" },
+    { "name": "開心果" },
+    { "name": "泡泡海" },
+    { "name": "冰晶藍" },
+    { "name": "矢車菊藍" },
+    { "name": "藍莓冰沙" },
+    { "name": "紫藤花" },
+    { "name": "葡萄汽水" },
+    { "name": "玫瑰奶茶" },
+    { "name": "焦糖拿鐵" }
   ],
   [
     {

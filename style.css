@@ -54,3 +54,9 @@ section>canvas{grid-area:1/1}#stage{cursor:pointer}#stage+canvas{pointer-events:
 #dance[aria-pressed=true]{background:#ed598a;border-color:white}
 #dance[aria-pressed=true] img{display:none}
 #dance[aria-pressed=true]::after{content:"";display:block;margin:auto;background:white;width:22px;height:22px;border-radius:5px}
+
+/* 30 款衣鞋在寬螢幕排成五列，手機保留每列五件的點按大小。 */
+@media(min-width:851px){
+  #grid:has(> button:nth-child(30)){grid-template-columns:repeat(6,minmax(0,1fr))}
+  #grid:has(> button:nth-child(30)) canvas{height:clamp(42px,calc(14vh - 37px),85px)}
+}

@@ -19,7 +19,7 @@ function picture(name) {
 // 共用場景圖，載入後才開放房間，避免畫布首次顯示缺件。
 async function loadRoomArt() {
   const files = [
-    'mint-suit', 'moon-suit', 'duvet', 'hand', 'tub', 'foam', 'toothbrush', 'rainhead',
+    'mint-suit', 'moon-suit', 'duvet', 'bear-quilt', 'hand', 'tub', 'foam', 'toothbrush', 'rainhead',
     'bear', 'car', 'ball', 'blocks', 'bubble', 'duck', 'bunny', 'carrot',
     'strawberries', 'vase', 'sprout', 'watering', 'tulip', 'berry', 'table', 'basket',
     'cafe', 'bath', 'bed', 'beauty', 'cook', 'soap', 'shampoo', 'brush',

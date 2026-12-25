@@ -17,7 +17,7 @@
   // 只在第一次進入房間時建立初始狀態。
   function initial() {
     return {
-      bath: {}, bed: {pajamas:0}, beauty: {polish:-1},
+      bath: {}, bed: {pajamas:1, quilt:0}, beauty: {polish:-1},
       cook: {recipe:-1, added:[], ready:false}, play: {toy:2, count:0, bubbles:[], tracks:[]},
       garden: {crop:'tulip', growth:0}
     }
@@ -87,16 +87,20 @@
     return i === 3 ? 'rinse' : ''
   }
 
-  // 睡衣及棉被只在臥室生效。
+  // 首次點棉被先蓋上，再點換款。睡覺蓋被，起床掀被。
   function rest(i) {
     if (i === 0) {
       state.pajamas = state.pajamas === 1 ? 2 : 1
-      state.blanket = false
     }
-    if (i === 1) state.blanket = !state.blanket
+    if (i === 1) {
+      if (state.covered) state.quilt = (state.quilt+1)%homeSettings.quilts.length
+      state.covered = true
+    }
     if (i === 2) state.teddy = !state.teddy
-    if (i === 3) state.sleep = state.blanket = true
-    if (i === 4) state.sleep = state.blanket = false
+    if (i === 3 || i === 4) {
+      state.sleep = i === 3
+      state.covered = state.sleep
+    }
     return state.sleep ? 'star' : 'hearts'
   }
 
@@ -251,6 +255,11 @@
     key = roomKey
     if (!visits.has(id)) visits.set(id, initial())
     state = visits.get(id)[key]
+    // 每次進臥室都先醒著展示睡衣，保留上次挑選的款式。
+    if (key === 'bed') {
+      state.sleep = false
+      state.covered = false
+    }
     prepare()
     showTools()
     home.showModal()
@@ -301,6 +310,11 @@
           }
         }
       }
+      return
+    }
+    // 直接點被面也能換款，點被面上方仍可切換睡眠。
+    if (key === 'bed' && state.covered && event.offsetY*840/scene.clientHeight >= homeSettings.quiltTop) {
+      use(1)
       return
     }
     const defaults = {

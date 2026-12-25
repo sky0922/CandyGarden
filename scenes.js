@@ -84,10 +84,7 @@ const scenery = (() => {
 
   // 睡衣覆蓋原服裝，睡眠與笑容使用原本的表情模組。
   function doll(key, state, layers, happy) {
-    if (key === 'bed' && !state.pajamas) {
-      for (const x of [302,418]) box(x, 663, 80, 196, '#fff9eb', 40)
-    }
-    if (key === 'bed' && state.pajamas) {
+    if (key === 'bed') {
       const suit = state.pajamas === 1 ? 'mint-suit' : 'moon-suit'
       d.drawImage(homeArt.get(suit), 183, 438, 434, 408)
     } else if (key === 'bath') {
@@ -135,11 +132,12 @@ const scenery = (() => {
     if (s.duck) icon('duck', 160+wave*16, 488, 121)
   }
 
-  // 被子與小熊分開切換，關燈只改變臥室。
+  // 只在蓋被時繪製選定款式，掀開後露出睡衣。
   function bed(s) {
     if (s.teddy) icon('bear', 535, 569, 240)
-    if (s.blanket) {
-      d.drawImage(homeArt.get('duvet'), 31, 556, 738, 290)
+    if (s.covered) {
+      const quilt = homeSettings.quilts[s.quilt]
+      d.drawImage(homeArt.get(quilt), 31, homeSettings.quiltTop, 738, 302)
     }
     if (s.sleep) {
       box(0, 0, 800, 840, '#30276755', 0)
