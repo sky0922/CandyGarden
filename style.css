@@ -10,10 +10,10 @@ section{position:relative;display:grid;place-items:center;background:#ffe6ec}sec
 footer{margin-top:auto;justify-content:center;flex-wrap:wrap;border-top:2px dashed #f6d9cf;padding-top:14px}footer button{font-size:14px;padding:9px 12px}.swatch{width:29px;height:29px;border:3px solid white;padding:0}.bar{justify-content:center;flex-wrap:wrap}.bar button{font-size:14px}#note{position:absolute;bottom:8px;background:#fff9;padding:6px 15px;border-radius:20px;font-size:14px}
 @media(max-width:850px){main{grid-template-columns:1fr}section>canvas{height:43vh}header button{font-size:13px;padding:9px}body{padding:0 6px}article{padding:9px}#tabs{gap:4px}#tabs button{font-size:13px}}
 
-nav{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;padding:7px 14px;margin-bottom:10px}
+nav{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;padding:7px 14px;margin-bottom:10px}
 /* 十格各 60px，加上間距和內外邊距，共需 694px。 */
 @media (max-width: 693px){
-  nav{grid-template-columns:repeat(5,minmax(0,1fr));padding:7px 8px}
+  nav{grid-template-columns:repeat(4,minmax(0,1fr));padding:7px 8px}
 }
 nav canvas{height:clamp(38px,6.4vh,62px);margin:0}nav button{padding:2px;font-size:13px}
 header{height:60px}h1{font-size:26px}
@@ -95,7 +95,7 @@ section>canvas{grid-area:1/1}#stage{cursor:pointer}#stage+canvas{pointer-events:
 #itemPages .page-arrow {background:#fff0f3}
 @media(max-width:720px){
   .doll-strip {padding:4px;gap:2px}
-  .doll-strip nav {grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+  .doll-strip nav {grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
   .page-arrow {width:38px;height:42px;padding:4px}
 }
 @media(max-width:380px){

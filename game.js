@@ -41,7 +41,8 @@ function base(i) {
   return [i,outfit,outfit,0,0,0,0,0,0]
 }
 const states=names.map((_,i)=>base(i)),hist=names.map(()=>[]),fav={}
-let id=0,tab=1,timer
+let id=dollOrder[0],tab=1,timer
+revealLook()
 try{Object.assign(fav,JSON.parse(localStorage.candyV1))}catch{}
 function msg(s){clearTimeout(timer);$('#note').textContent=s;timer=setTimeout(()=>$('#note').textContent=t('{name} 的試衣間',t(names[id])),settings.messageMs)}
 function change(s){hist[id].push(states[id]);states[id]=s;revealLook();render();animateDoll(true)}
@@ -108,7 +109,7 @@ if(parts)g=parts.body
 a=art[1][out];layer(a,453,Math.min(532,310*a.width/a.height),320,hue)
 if(prop)drawProp(g,out,prop)
 if(parts)g=parts.head
-a=art[0][i];let w=Math.min(556,440*a.width/a.height),h=w*a.height/a.width,y=492-h+(catalog[0][i].neckOffset ?? (i===17?85:i===10?14:0));let cheek=y+h-h*[.21,.20,.21,.22,.20,.21,.17,.21,.20,.21,.21,.19,.22,.20,.20,.21,.20,.36,.21,.22,.32,.15,.25,.14,.13,.24,.22,.14,.22,.26][i];if(hair){
+a=art[0][i];let w=Math.min(556,440*a.width/a.height),h=w*a.height/a.width,y=492-h+(catalog[0][i].neckOffset ?? (i===17?85:i===10?14:0));let cheek=y+h-h*[.21,.20,.21,.22,.20,.21,.17,.21,.20,.21,.21,.19,.22,.20,.20,.21,.20,.36,.21,.22,.32,.15,.25,.14,.13,.24,.22,.14,.22,.26,.18,.18][i];if(hair){
  let c=C(a.width,a.height),d=ctx(c)
  d.drawImage(a,0,0);d.globalCompositeOperation='source-atop'
  d.translate(a.width/2,(cheek-y-30)*a.height/h);d.scale(a.width*.32,125*a.height/h)
@@ -118,5 +119,5 @@ a=art[0][i];let w=Math.min(556,440*a.width/a.height),h=w*a.height/a.width,y=492-
 }
 headBox={y,w,h};layer(a,y,w,h,0)
 if(hat)stamp(art[3][hat],400,Math.max(75,y+40),120)
-if(face)for(let j of [-1,1]){let x=400+w*[.22,.20,.22,.19,.235,.245,.29,.265,.20,.23,.20,.24,.24,.18,.20,.23,.23,.20,.24,.21,.22,.19,.22,.20,.20,.23,.18,.22,.18,.23][i]*j;if(face<3)oval(x,cheek,31,17,face===1?'#fa447b77':'#ff874e88');else stamp(art[5][face],x,cheek,40)}
+if(face)for(let j of [-1,1]){let x=400+w*[.22,.20,.22,.19,.235,.245,.29,.265,.20,.23,.20,.24,.24,.18,.20,.23,.23,.20,.24,.21,.22,.19,.22,.20,.20,.23,.18,.22,.18,.23,.22,.23][i]*j;if(face<3)oval(x,cheek,31,17,face===1?'#fa447b77':'#ff874e88');else stamp(art[5][face],x,cheek,40)}
 }

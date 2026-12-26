@@ -1,4 +1,10 @@
 // 衣鞋共用頁碼，方便小朋友依照相同格子找到配套。
+// 只調整顯示順序，保留原始角色索引供收藏和房間進度使用。
+const dollOrder = [...catalog[0].keys()].sort(function compareDolls(a,b) {
+  const first = catalog[0][a].frontOrder ?? Infinity
+  const second = catalog[0][b].frontOrder ?? Infinity
+  return first === second ? a-b : first-second
+})
 let dollPage = 0
 let outfitPage = 0
 
@@ -36,7 +42,7 @@ function selectDoll(index) {
 
 // 收藏、還原與隨機搭配後，讓選定款式留在畫面內。
 function revealLook() {
-  dollPage = Math.floor(id/settings.dollsPerPage)
+  dollPage = Math.floor(dollOrder.indexOf(id)/settings.dollsPerPage)
   outfitPage = Math.floor(states[id][tab === 2 ? 2 : 1]/settings.itemsPerPage)
 }
 
@@ -47,7 +53,8 @@ function showDolls() {
   $('nav').replaceChildren()
   $('nav').setAttribute('aria-label',t('選娃娃'))
   for (let i=start; i<Math.min(start+size,names.length); i++) {
-    btn('nav',names[i],selectDoll.bind(null,i),i===id,art[0][i])
+    const index = dollOrder[i]
+    btn('nav',names[index],selectDoll.bind(null,index),index===id,art[0][index])
   }
   updatePager('doll',dollPage,Math.ceil(names.length/size),turnDolls)
 }

@@ -1,7 +1,7 @@
 // 糖果夢幻衣櫥｜修改後存檔，再按 Ctrl + F5 重新載入。
 // 時間單位為毫秒，1000 = 1 秒。true 開啟，false 關閉。顏色用 #RRGGBB。
 const settings = {
-  dollsPerPage: 10,
+  dollsPerPage: 8,
   itemsPerPage: 20,
   dance: {
     bpm: 112,            // 每分鐘拍數，越大跳得越快

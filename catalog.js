@@ -139,6 +139,20 @@ const catalog = [
       "path": "assets/heads/30.png",
       "outfit": 39,
       "neckOffset": 6
+    },
+    {
+      "name": "妹妹",
+      "path": "assets/heads/31.png",
+      "outfit": 21,
+      "neckOffset": 8,
+      "frontOrder": 1
+    },
+    {
+      "name": "哥哥",
+      "path": "assets/heads/32.png",
+      "outfit": 30,
+      "neckOffset": 8,
+      "frontOrder": 2
     }
   ],
   [

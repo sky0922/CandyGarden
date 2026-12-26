@@ -1,5 +1,6 @@
 // 以中文原文對應英文。
 const english = {
+  "妹妹":"Little Sister", "哥哥":"Big Brother",
   "上一頁":"Previous page", "下一頁":"Next page", "選娃娃":"Choose a doll",
   "小浪":"Ripple", "鯨魚泡泡":"Whale Hoodie", "小鯨魚球鞋":"Whale Sneakers",
   "甜圈":"Dottie", "甜甜圈派對":"Donut Party", "糖霜舞鞋":"Icing Shoes",
