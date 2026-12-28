@@ -13,6 +13,12 @@ header .bar button,footer button,#leave,.roomTop button{width:44px;height:42px;f
   padding:10px;border:4px solid white;border-radius:28px;background:#fff6ef;color:#91415e
 }
 #home::backdrop{background:#51264788}
+#recipePages:not([hidden]){display:flex;align-items:center;gap:6px}
+@media(max-width:390px){
+  .roomTop:has(#recipePages:not([hidden])) #roomName{font-size:0;gap:0}
+  .roomTop #roomName .illustration{width:32px;height:32px}
+  #recipeDots{gap:4px}
+}
 .roomTop{justify-content:space-between;padding:0 4px 9px}
 #roomName{font-size:clamp(15px,4vw,21px)}
 #scene{display:block;width:100%;border-radius:20px;cursor:pointer;touch-action:manipulation}

@@ -77,8 +77,10 @@ const scenery = (() => {
       for (let i=0; i<10; i++) {
         box(i*80, -55, 80, 116, i%2 ? '#fff9e8' : '#fa97a5', 40)
       }
-      if (key !== 'cook') icon('balloon', 97, 211, 134)
-      icon(key === 'cook' ? 'cupcake' : 'kite', 700, 212, 126)
+      if (key === 'play') {
+        icon('balloon', 97, 211, 134)
+        icon('kite', 700, 212, 126)
+      }
     }
   }
 
@@ -169,25 +171,34 @@ const scenery = (() => {
     d.restore()
   }
 
-  // 桌上先擺三道樣品，再讓材料逐個飛進碗裡，最後呈現烹調和成品。
+  // 桌上依頁面均分樣品位置，再讓材料逐個飛進碗裡，最後呈現烹調和成品。
   function cook(s, progress) {
     box(0, 523, 800, 340, '#df9f78')
     box(0, 537, 800, 284, '#ffedd4')
     for (let x=0; x<800; x+=70) box(x,537,34,284,'#ffb5be33',0)
     const recipe = homeSettings.recipes[s.recipe]
     if (!recipe) {
-      for (const [i,[food]] of roomData.cook.tools.entries()) {
-        const x = 134+i*266
-        icon('plate', x, 685, 250)
-        icon(food, x, 644, 197)
+      const samples = roomData.cook.pages[s.page]
+      const width = 800/samples.length
+      for (const [i,index] of samples.entries()) {
+        const x = (i+.5)*width
+        icon('plate', x, 685, width*.94)
+        icon(recipeCard(index)[0], x, 644, width*.74)
       }
       return
     }
-    const result = roomData.cook.tools[s.recipe][0]
+    const [result] = recipeCard(s.recipe)
     if (s.ready) {
-      if (progress < .3 && s.recipe !== 2) {
-        icon(s.recipe === 0 ? 'batter' : 'pot',400,652,302)
-        icon(s.recipe === 0 ? 'whisk' : 'spoon',435+57*Math.sin(progress*38),516,163)
+      if (recipe.appliance === 'plate' && progress < .74) {
+        icon('plate',400,687,340)
+        for (const [i,item] of recipe.steps.entries()) {
+          const lift = Math.max(0,1-(progress-i*.14)*3)
+          icon(item,400,655-32*i-145*lift,196)
+        }
+      } else if (progress < .3 && !recipe.cold) {
+        const mixing = recipe.appliance !== 'pot'
+        icon(mixing ? 'batter' : 'pot',400,652,302)
+        icon(mixing ? 'whisk' : 'spoon',435+57*Math.sin(progress*38),516,163)
       } else if (progress < .74) {
         icon(recipe.appliance,400+12*Math.sin(progress*38),629,325)
         icon('sparkle',601,526,113)

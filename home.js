@@ -18,7 +18,7 @@
   function initial() {
     return {
       bath: {}, bed: {pajamas:1, quilt:0}, beauty: {polish:-1},
-      cook: {recipe:-1, added:[], ready:false}, play: {toy:2, count:0, bubbles:[], tracks:[]},
+      cook: {page:0, recipe:-1, added:[], ready:false}, play: {toy:2, count:0, bubbles:[], tracks:[]},
       garden: {crop:'tulip', growth:0}
     }
   }
@@ -127,7 +127,7 @@
   // 選餐後只顯示食材，再依序顯示烹調工具和送餐鍵。
   function kitchenTools() {
     const recipe = homeSettings.recipes[state.recipe]
-    if (!recipe) return roomData.cook.tools
+    if (!recipe) return roomData.cook.pages[state.page].map(recipeCard)
     const choices = [['undo','選料理']]
     if (state.ready) choices.push(['cafe','端上桌'])
     else if (state.added.length === recipe.steps.length) {
@@ -143,7 +143,7 @@
     const recipe = homeSettings.recipes[state.recipe]
     state.falling = null
     if (!recipe) {
-      state.recipe = i
+      state.recipe = roomData.cook.pages[state.page][i]
     } else if (i === 0 || state.ready) {
       state.recipe = -1
       state.added = []
@@ -232,10 +232,21 @@
     animate(effect)
   }
 
+  // 翻頁只換桌上的樣品，保留娃娃原本的餐廳進度。
+  function turnRecipes(page) {
+    state.page = page
+    cancelAnimationFrame(animation)
+    showTools()
+    scenery(key,state,layers)
+  }
+
   // 建立工具按鈕，切換語言時沿用進度。
   function showTools() {
     const room = roomData[key]
     home.dataset.room = key
+    const browsing = key === 'cook' && state.recipe < 0
+    $('#recipePages').hidden = !browsing
+    if (browsing) updatePager('recipe',state.page,room.pages.length,turnRecipes)
     $('#roomName').replaceChildren(picture(room.icon), t(room.name))
     $('#tools').replaceChildren()
     const choices = key === 'cook' ? kitchenTools() : room.tools
@@ -286,7 +297,8 @@
       const recipe = homeSettings.recipes[state.recipe]
       if (!recipe) {
         if (event.offsetY*840/scene.clientHeight < 475) return
-        const choice = Math.min(2, Math.floor(event.offsetX*3/scene.clientWidth))
+        const count = roomData.cook.pages[state.page].length
+        const choice = Math.min(count-1, Math.floor(event.offsetX*count/scene.clientWidth))
         use(choice)
       } else {
         const x = event.offsetX*800/scene.clientWidth

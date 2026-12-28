@@ -8,7 +8,7 @@ const roomMagic = (() => {
   function active(key, state) {
     return key === 'garden' || (key === 'bed' && state.sleep) ||
       (key === 'bath' && (state.soap || state.hair)) ||
-      (key === 'cook' && state.ready && state.recipe !== 2)
+      (key === 'cook' && state.ready && !homeSettings.recipes[state.recipe].cold)
   }
 
   // 每顆泡泡分開計時，連續戳破時不會蓋掉上一朵星光。
@@ -128,7 +128,7 @@ const roomMagic = (() => {
       const a = i*Math.PI/8
       star(400+190*Math.cos(a),610+152*Math.sin(a),22*Math.sin(Math.PI*u),'#ffdc67',a+u)
     }
-    if (state.recipe === 2) return
+    if (homeSettings.recipes[state.recipe].cold) return
     d.lineCap = 'round'
     for (let i=0; i<3; i++) {
       const v = (t*.6+i/3)%1

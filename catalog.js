@@ -143,6 +143,7 @@ const catalog = [
     {
       "name": "妹妹",
       "path": "assets/heads/31.png",
+      "keepSmile": true,
       "outfit": 21,
       "neckOffset": 8,
       "frontOrder": 1
@@ -150,6 +151,7 @@ const catalog = [
     {
       "name": "哥哥",
       "path": "assets/heads/32.png",
+      "keepSmile": true,
       "outfit": 30,
       "neckOffset": 8,
       "frontOrder": 2
@@ -316,6 +318,46 @@ const catalog = [
     {
       "name": "向陽花田",
       "path": "assets/clothes/40.png"
+    },
+    {
+      "name": "藍隊足球員",
+      "path": "assets/clothes/41.png"
+    },
+    {
+      "name": "極速賽車手",
+      "path": "assets/clothes/42.png"
+    },
+    {
+      "name": "山林嚮導",
+      "path": "assets/clothes/43.png"
+    },
+    {
+      "name": "條紋牛仔外套",
+      "path": "assets/clothes/44.png"
+    },
+    {
+      "name": "領結小紳士",
+      "path": "assets/clothes/45.png"
+    },
+    {
+      "name": "小小建築師",
+      "path": "assets/clothes/46.png"
+    },
+    {
+      "name": "復古飛行員",
+      "path": "assets/clothes/47.png"
+    },
+    {
+      "name": "綠隊籃球員",
+      "path": "assets/clothes/48.png"
+    },
+    {
+      "name": "救援消防員",
+      "path": "assets/clothes/49.png"
+    },
+    {
+      "name": "雪山探險家",
+      "path": "assets/clothes/50.png"
     }
   ],
   [
@@ -478,6 +520,46 @@ const catalog = [
     {
       "name": "向陽花鞋",
       "path": "assets/shoes/40.png"
+    },
+    {
+      "name": "藍白足球鞋",
+      "path": "assets/shoes/41.png"
+    },
+    {
+      "name": "方格賽車靴",
+      "path": "assets/shoes/42.png"
+    },
+    {
+      "name": "山峰登山靴",
+      "path": "assets/shoes/43.png"
+    },
+    {
+      "name": "橘紋帆布鞋",
+      "path": "assets/shoes/44.png"
+    },
+    {
+      "name": "領結皮鞋",
+      "path": "assets/shoes/45.png"
+    },
+    {
+      "name": "黃色工程靴",
+      "path": "assets/shoes/46.png"
+    },
+    {
+      "name": "飛翼皮靴",
+      "path": "assets/shoes/47.png"
+    },
+    {
+      "name": "綠色籃球鞋",
+      "path": "assets/shoes/48.png"
+    },
+    {
+      "name": "火焰消防靴",
+      "path": "assets/shoes/49.png"
+    },
+    {
+      "name": "冰藍雪靴",
+      "path": "assets/shoes/50.png"
     }
   ],
   [

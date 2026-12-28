@@ -18,6 +18,7 @@ const features=[
  [28,125,19,22,'#ffd3ba',158,10],[36,125,20,21,'#ffde7c',149,12],
  [37,138,21,21,'#ffceb0',168,15],[40,136,22,21,'#fdc399',171,17]
 ]
+// 疊加眨眼、腮紅和笑容。已有完整笑容的頭像保留原圖嘴型。
 function expression(d,i,blink,smile){
  const [space,y,rx,ry,color,mouth,mw]=features[i]
  d.save()
@@ -44,7 +45,7 @@ function expression(d,i,blink,smile){
   }
   d.restore()
  }
- if(smile){
+ if(smile && !catalog[0][i].keepSmile){
   d.globalAlpha=smile;d.translate(101,mouth)
   d.strokeStyle=i===16?'#ac520e':'#852526';d.lineCap='round';d.lineWidth=2
   for(let sign of [-1,1]){

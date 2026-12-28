@@ -1,5 +1,15 @@
 // 以中文原文對應英文。
 const english = {
+  "藍隊足球員":"Blue Team Striker", "藍白足球鞋":"Blue Soccer Cleats",
+  "極速賽車手":"Race Car Driver", "方格賽車靴":"Checkered Racing Boots",
+  "山林嚮導":"Trail Guide", "山峰登山靴":"Summit Hiking Boots",
+  "條紋牛仔外套":"Denim and Stripes", "橘紋帆布鞋":"Orange Stripe Sneakers",
+  "領結小紳士":"Little Gentleman", "領結皮鞋":"Bow Tie Loafers",
+  "小小建築師":"Little Builder", "黃色工程靴":"Yellow Work Boots",
+  "復古飛行員":"Classic Pilot", "飛翼皮靴":"Aviator Boots",
+  "綠隊籃球員":"Green Team Hooper", "綠色籃球鞋":"Green Basketball Shoes",
+  "救援消防員":"Firefighter", "火焰消防靴":"Firefighter Boots",
+  "雪山探險家":"Snow Explorer", "冰藍雪靴":"Ice Blue Snow Boots",
   "妹妹":"Little Sister", "哥哥":"Big Brother",
   "上一頁":"Previous page", "下一頁":"Next page", "選娃娃":"Choose a doll",
   "小浪":"Ripple", "鯨魚泡泡":"Whale Hoodie", "小鯨魚球鞋":"Whale Sneakers",

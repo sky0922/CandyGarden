@@ -13,7 +13,7 @@ const roomData = {
   },
   cook: {
     icon: 'cook', name: '廚房', colors: ['#ffe0a4','#fff7e9'],
-    tools: [['cake','草莓蛋糕'],['curry','咖哩飯'],['shake','草莓奶昔']]
+    pages: [[0,1,2], [3,4,5], [6,7,8,9], [10,11,12]]
   },
   play: {
     icon: 'bear', name: '遊戲室', colors: ['#b1dbf9','#fff1c5'],
@@ -38,11 +38,27 @@ const homeSettings = {
   recipes: [
     {steps:['flour','egg','berry'], appliance:'oven', dish:[0,0]},
     {steps:['rice','carrot','potato'], appliance:'pot', dish:[1,5]},
-    {steps:['berry','bottle','ice'], appliance:'blender', dish:[3,3]}
+    {steps:['berry','bottle','ice'], appliance:'blender', dish:[3,3], cold:true},
+    // 主餐
+    {steps:['flour','tomato','cheese'], appliance:'oven', dish:[1,1]},
+    {steps:['spaghetti','tomato','cheese'], appliance:'pot', dish:[1,2]},
+    {steps:['bread','lettuce','cheese'], appliance:'plate', dish:[1,6], cold:true},
+    // 湯品
+    {steps:['corncob','butter','bottle'], appliance:'pot', dish:[2,0]},
+    {steps:['broccoli','carrot','potato'], appliance:'pot', dish:[2,1]},
+    {steps:['squash','bottle','butter'], appliance:'pot', dish:[2,2]},
+    {steps:['mushrooms','butter','bottle'], appliance:'pot', dish:[2,5]},
+    // 甜點與飲料
+    {steps:['flour','butter','chocolate'], appliance:'oven', dish:[0,5]},
+    {steps:['flour','egg','bottle'], appliance:'cook', dish:[0,7]},
+    {steps:['chocolate','bottle','berry'], appliance:'pot', dish:[3,5]}
   ],
   ingredients: {
     flour:'麵粉', egg:'雞蛋', berry:'草莓', rice:'白飯', carrot:'紅蘿蔔',
-    potato:'馬鈴薯', bottle:'牛奶', ice:'冰塊', oven:'烤蛋糕', pot:'煮咖哩', blender:'打奶昔'
+    potato:'馬鈴薯', bottle:'牛奶', ice:'冰塊', oven:'烤箱', pot:'湯鍋', blender:'打奶昔',
+    tomato:'番茄', cheese:'起司', broccoli:'花椰菜', squash:'南瓜', mushrooms:'蘑菇',
+    spaghetti:'麵條', bread:'吐司', lettuce:'生菜', corncob:'玉米', butter:'奶油',
+    chocolate:'巧克力', plate:'組合三明治', cook:'煎鬆餅'
   },
   blocks: ['coral','yellow','mint','lilac','coral'],
   // 手部原圖中的指甲中心與傾斜角度（弧度）。
@@ -51,7 +67,16 @@ const homeSettings = {
   drift: {horizontal:55, vertical:74, speed:.48, hitRadius:103}
 }
 
+// 直接使用餐廳的圖示與菜名，確保選菜、出餐和餵食一致。
+function recipeCard(index) {
+  const [course, dish] = homeSettings.recipes[index].dish
+  return cafeSettings.courses[course][2][dish].split(' ')
+}
+
 Object.assign(english, {
+  '烤箱':'Oven','湯鍋':'Cooking pot','番茄':'Tomato','起司':'Cheese','花椰菜':'Broccoli',
+  '南瓜':'Pumpkin','蘑菇':'Mushrooms','麵條':'Noodles','吐司':'Toast','生菜':'Lettuce',
+  '玉米':'Corn','奶油':'Butter','組合三明治':'Stack sandwich','煎鬆餅':'Cook pancakes',
   '浴室':'Bathroom','臥室':'Bedroom','化妝間':'Salon','廚房':'Kitchen','遊戲室':'Playroom','花園':'Garden',
   '洗澡':'Wash','洗頭':'Shampoo','刷牙':'Brush teeth','沖水':'Rinse','小鴨':'Rubber duck',
   '換睡衣':'Change pajamas','換棉被':'Change quilt','抱小熊':'Hug teddy','睡覺':'Sleep','起床':'Wake up',
