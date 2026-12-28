@@ -63,11 +63,11 @@ header .bar button,footer button,#leave,.roomTop button{width:44px;height:42px;f
 #plate{display:grid;place-items:center}
 #tools button.hint{background:#fff2bb;outline:3px solid #f4b43c}
 #tools button.used{opacity:.55;box-shadow:none}
-#tools .used::after{content:"";position:absolute;inset:35% 0 0 35%;background:url(assets/home/check.png) center/contain no-repeat}
+#tools .used::after{content:"";position:absolute;inset:35% 0 0 35%;background:url(../assets/home/check.png) center/contain no-repeat}
 #roomName,.cafeTitle strong,h1{display:flex;align-items:center;gap:6px}
 #roomName .illustration,.cafeTitle strong::before,h1::before{width:1.45em;height:1.45em}
-.cafeTitle strong::before,h1::before{content:"";background:url(assets/home/berry.png) center/contain no-repeat}
-h1::before{background-image:url(assets/home/bow.png)}
+.cafeTitle strong::before,h1::before{content:"";background:url(../assets/home/berry.png) center/contain no-repeat}
+h1::before{background-image:url(../assets/home/bow.png)}
 #home[data-room="cook"] #tools button{max-width:86px}
 @media(max-width:380px){
   header h1{font-size:12px;gap:2px}

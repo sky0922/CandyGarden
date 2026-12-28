@@ -1,25 +1,25 @@
 糖果夢幻衣櫥 32 人版
-完整解壓縮後，用 Edge 或 Chrome 開啟 index.html。請保留 assets 與其他檔案的相對位置。
+完整解壓縮後，用 Edge 或 Chrome 開啟 index.html。請保留 js/、css/、assets/ 與其他檔案的相對位置。
 直接開檔時，首次存照片請依瀏覽器提示選取遊戲內的 assets 資料夾，授權讀取。若使用網站伺服器提供遊戲，則不需要此步驟。
 每位娃娃各可收藏一套，收藏保存在目前的瀏覽器。
 
 換圖方式
 assets/heads 是頭像，clothes 是服裝，shoes 是鞋子，hats 是頭飾，props 是手拿，makeup 是美容，衣櫥展示區與戳泡泡共用 home/sparkle.png。
-assets/home 存放按鈕、房間、玩具和食物的獨立透明 PNG，pictures.js 管理圖片清單與載入。
-可將同名 PNG 替換成透明背景、相同比例的圖檔，重新整理即可。編輯 catalog.js 可更改名稱和路徑。
-game.js 負責操作與合成，style.css 負責版面。20 種背景由 setting.js 的 backgrounds 搭配 catalog.js 名稱及 languages.js 翻譯，請依序追加。
-服裝的掌心位置與道具握點在 setting.js 的 hands、grips。小鴨雨衣在 catalog.js 用 crop 排除左邊殘圖，換成置中的新圖時請移除該欄。測試換裝、手拿、跳舞及收藏還原時，確認道具對準手掌且背景一致。
-編輯 setting.js 可調整表情、魔法、顏色與提示時間，存檔後按 Ctrl + F5 重新載入。
-頭像已有完整笑容時，在 catalog.js 設定 keepSmile 為 true，換裝時只加瞇眼與腮紅。測試妹妹和哥哥時確認嘴角沒有額外線條，餐廳仍能張嘴。
-點娃娃右下的音符開始跳舞，再點方塊停止。動作由 dance.js 控制，速度與幅度可在 setting.js 的 dance 區段調整。
+assets/home 存放按鈕、房間、玩具和食物的獨立透明 PNG，js/pictures.js 管理圖片清單與載入。
+可將同名 PNG 替換成透明背景、相同比例的圖檔，重新整理即可。編輯 js/catalog.js 可更改名稱和路徑。
+js/game.js 負責操作與合成，css/style.css 負責版面。20 種背景由 js/setting.js 的 backgrounds 搭配 js/catalog.js 名稱及 js/languages.js 翻譯，請依序追加。
+服裝的掌心位置與道具握點在 js/setting.js 的 hands、grips。小鴨雨衣在 js/catalog.js 用 crop 排除左邊殘圖，換成置中的新圖時請移除該欄。測試換裝、手拿、跳舞及收藏還原時，確認道具對準手掌且背景一致。
+編輯 js/setting.js 可調整表情、魔法、顏色與提示時間，存檔後按 Ctrl + F5 重新載入。
+頭像已有完整笑容時，在 js/catalog.js 設定 keepSmile 為 true，換裝時只加瞇眼與腮紅。測試妹妹和哥哥時確認嘴角沒有額外線條，餐廳仍能張嘴。
+點娃娃右下的音符開始跳舞，再點方塊停止。動作由 js/dance.js 控制，速度與幅度可在 js/setting.js 的 dance 區段調整。
 
 糖果小餐廳
 選好娃娃與穿搭後按「餐廳」。切換分類會先上第一道，點餐點可換一份。拖到嘴邊或點盤子餵食，吃飽仍可繼續。重新載入會清空餐點與飽足度，穿搭收藏照常保留。
-index.html 放餐廳結構，cafe.css 管版面，menu.js 管菜單、份量及反應文字，cafe.js 管餵食與動畫，嘴巴座標沿用 magic.js。
+index.html 放餐廳結構，css/cafe.css 管版面，js/menu.js 管菜單、份量及反應文字，js/cafe.js 管餵食與動畫，嘴巴座標沿用 js/magic.js。
 測試時切換五種分類，拖到嘴外確認不扣份量，再點或拖餵三口確認空盤。回衣櫥換人確認飽足度分開，切回確認進度，重開後試用「我的收藏」。
 
 語言切換
-在衣櫥選擇中文或 English，各房間同步切換。首次預設繁體中文，瀏覽器允許時以 candy-garden-language 記住偏好，與收藏分開。新增或修改中文名稱、提示時，在 languages.js 的 english 補上對應翻譯。
+在衣櫥選擇中文或 English，各房間同步切換。首次預設繁體中文，瀏覽器允許時以 candy-garden-language 記住偏好，與收藏分開。新增或修改中文名稱、提示時，在 js/languages.js 的 english 補上對應翻譯。
 測試時先換裝並收藏，切到 English，進餐廳餵一口，關閉視窗再切回中文並進餐廳，確認穿搭、剩餘份量和飽足度不變。切回 English 後重新整理，確認語言及 My Look 收藏。
 
 娃娃的家
@@ -28,11 +28,11 @@ index.html 放餐廳結構，cafe.css 管版面，menu.js 管菜單、份量及�
 💄 梳頭、換髮色、腮紅、頭飾、指彩、卸妝。髮色、腮紅、頭飾同步衣櫥，指彩和睡衣只在各自房間顯示。
 🍳 廚房共 13 道料理。用上方箭頭翻頁，選料理、點三種食材放入碗中，再點黃框工具，最後點餐盤送去餐廳。紫色箭頭可重選料理。🧸 踢球、玩車、抱熊、點破慢慢飄動的泡泡、疊積木。🌷 選花或草莓，澆兩次水再採收，採收後桌上會放一瓶花或一籃草莓，也可以餵兔子。
 新房間進度依娃娃分開，重新整理後清空。原本的穿搭收藏與語言設定維持不變。
-home-data.js 管房間、工具翻譯、食譜及動畫設定，home.js 管操作和進度，scenes.js 畫場景，home.css 管圖示及版面。roomData.cook.pages 是各頁的食譜索引。每份食譜使用三種不同食材，冷食設 cold:true。食譜 dish 對應 menu.js 中從 0 開始的分類及餐點位置。
+js/home-data.js 管房間、工具翻譯、食譜及動畫設定，js/home.js 管操作和進度，js/scenes.js 畫場景，css/home.css 管圖示及版面。roomData.cook.pages 是各頁的食譜索引。每份食譜使用三種不同食材，冷食設 cold:true。食譜 dish 對應 js/menu.js 中從 0 開始的分類及餐點位置。
 測試時依序試用各工具、切換語言、離開再進入、切換娃娃。檢查化妝後可復原、四頁料理都能送餐、花園採收後可再澆水。重開 index.html 確認收藏可取回。
 
-浴室的牙刷依 magic.js 的嘴巴座標定位。更換圖片時請檢查 scenes.js 的刷毛位置與蓮蓬頭出水點。home-data.js 的 nails 設定指甲中心，drift 控制泡泡移動與點擊範圍。開啟減少動態效果時泡泡保持靜止。
+浴室的牙刷依 js/magic.js 的嘴巴座標定位。更換圖片時請檢查 js/scenes.js 的刷毛位置與蓮蓬頭出水點。js/home-data.js 的 nails 設定指甲中心，drift 控制泡泡移動與點擊範圍。開啟減少動態效果時泡泡保持靜止。
 進浴室時確認底層泡泡遮住身體，洗澡及洗頭後沖水應只剩底層泡泡。測試刷牙、沖水、換睡衣、睡覺蓋被及起床掀被、擦指甲與戳泡泡，離開再進入遊戲室確認可繼續玩。檢查展示區、跳舞與照片的四處金色閃光。
-房間特效由 room-magic.js 繪製，home-data.js 的 magic 可調整泡泡粒子顏色與時間。測試洗澡及沖水、關燈、化妝與指彩、熱食與奶昔、花園及連續戳泡泡。關閉視窗後動畫會停止，裝置設定減少動態效果時略過新增的特效。
-遊戲室點球或汽車從右往左移動，再點場景或同一按鈕會折返。可在移動途中點擊測試，球和車各自記錄位置。汽車往右時由 scenes.js 鏡像繪製同一張 car.png。
-服裝與鞋子各 50 款，第 3 頁為第 41～50 套運動、休閒及職業主題，兩者共用頁碼和格子順序。wardrobe-pages.js 管理翻頁，setting.js 可調每頁數量。左右箭頭循環切換，每頁 8 位娃娃或 20 件衣鞋。妹妹、哥哥排在第一頁前兩格。frontOrder 只控制顯示順序，請勿更動原本的頭像陣列順序，以免影響收藏。catalog.js 的 outfit 是從 0 開始的預設衣鞋編號。增加服裝時依序追加 catalog.js、languages.js 與 setting.js 的掌心座標，鞋子左右分界請放在圖片正中。測試兩個分頁的末排選取、手拿、跳舞、舊收藏及新套裝還原。
+房間特效由 js/room-magic.js 繪製，js/home-data.js 的 magic 可調整泡泡粒子顏色與時間。測試洗澡及沖水、關燈、化妝與指彩、熱食與奶昔、花園及連續戳泡泡。關閉視窗後動畫會停止，裝置設定減少動態效果時略過新增的特效。
+遊戲室點球或汽車從右往左移動，再點場景或同一按鈕會折返。可在移動途中點擊測試，球和車各自記錄位置。汽車往右時由 js/scenes.js 鏡像繪製同一張 car.png。
+服裝與鞋子各 50 款，第 3 頁為第 41～50 套運動、休閒及職業主題，兩者共用頁碼和格子順序。js/wardrobe-pages.js 管理翻頁，js/setting.js 可調每頁數量。左右箭頭循環切換，每頁 8 位娃娃或 20 件衣鞋。妹妹、哥哥排在第一頁前兩格。frontOrder 只控制顯示順序，請勿更動原本的頭像陣列順序，以免影響收藏。js/catalog.js 的 outfit 是從 0 開始的預設衣鞋編號。增加服裝時依序追加 js/catalog.js、js/languages.js 與 js/setting.js 的掌心座標，鞋子左右分界請放在圖片正中。測試兩個分頁的末排選取、手拿、跳舞、舊收藏及新套裝還原。
