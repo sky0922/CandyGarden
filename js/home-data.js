@@ -1,4 +1,5 @@
 const roomData = {
+  pet: {icon:'pet-paw', name:'寵物房', tools:petSettings.tools},
   bath: {
     icon: 'bath', name: '浴室', colors: ['#a6e1ec','#fff6dc'],
     tools: [['soap','洗澡'],['shampoo','洗頭'],['brush','刷牙'],['shower','沖水'],['duck','小鴨']]
@@ -30,7 +31,8 @@ const homeSettings = {
     popMs: 720,
     colors: ['#ff9fc6','#ffeb86','#95f5ef','#ccaaff','#ffffff']
   },
-  quilts: ['duvet', 'bear-quilt'],
+  pajamas: ['mint-suit', 'moon-suit', 'berry-suit', 'rainbow-suit', 'tiger-suit'],
+  quilts: ['duvet', 'bear-quilt', 'berry-quilt', 'rainbow-quilt', 'tiger-quilt'],
   quiltTop: 556,
   actionMs: 1100,
   polish: ['#f95b89','#b387f6','#56caac','#ffad46'],
@@ -74,6 +76,9 @@ function recipeCard(index) {
 }
 
 Object.assign(english, {
+  '綿綿':'Fluffy','蘋果糖':'Candy Apple','虎寶':'Tiggy',
+  '奶茶':'Milk Tea','麻糬':'Mochi','寵物房':'Pet room','隱藏寵物':'Hide pet',
+  '餵食':'Feed','梳毛':'Brush fur','陪玩':'Play together','抱抱':'Hug',
   '烤箱':'Oven','湯鍋':'Cooking pot','番茄':'Tomato','起司':'Cheese','花椰菜':'Broccoli',
   '南瓜':'Pumpkin','蘑菇':'Mushrooms','麵條':'Noodles','吐司':'Toast','生菜':'Lettuce',
   '玉米':'Corn','奶油':'Butter','組合三明治':'Stack sandwich','煎鬆餅':'Cook pancakes',

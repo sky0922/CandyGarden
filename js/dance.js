@@ -2,6 +2,7 @@
 const danceButton = $('#dance')
 let danceFrame = 0
 
+// 手動停止與到時停止共用收尾，讓寵物和娃娃一起回到待機。
 function stopDance() {
   if (!danceFrame) return
   cancelAnimationFrame(danceFrame)
@@ -13,7 +14,8 @@ function stopDance() {
   idle()
 }
 
-danceButton.onclick = () => {
+// 每次開始跳舞都重新計時，再按一次即可提前停止。
+danceButton.onclick = function toggleDance() {
   if (danceFrame) return stopDance()
   clearTimeout(blinkTimer)
   cancelAnimationFrame(frame)
@@ -28,8 +30,11 @@ danceButton.onclick = () => {
   const startTime = performance.now()
   const config = settings.dance
 
+  // 使用實際經過時間，避免低幀率讓播放時間延長。
   function step(now) {
-    const beat = (now-startTime)*config.bpm/60000
+    const elapsed = now - startTime
+    if (elapsed >= config.maxDurationMs) return stopDance()
+    const beat = elapsed*config.bpm/60000
     const phase = beat*Math.PI
     const scale = reduce.matches ? 0.25 : 1
     const sway = Math.sin(phase)*scale

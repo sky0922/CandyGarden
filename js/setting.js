@@ -4,6 +4,7 @@ const settings = {
   dollsPerPage: 8,
   itemsPerPage: 20,
   dance: {
+    maxDurationMs: 60000, // 每次跳舞的時間上限（毫秒）
     bpm: 112,            // 每分鐘拍數，越大跳得越快
     sway: 43,            // 左右擺動幅度（畫布像素）
     lift: 34,            // 抬腳高度（畫布像素）

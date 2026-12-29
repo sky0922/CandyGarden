@@ -5,7 +5,7 @@
   const visits = new Map()
   const layers = {}
   let key, state, animation
-  for (const layer of ['back','body','head']) layers[layer] = ctx(C(800,1000))
+  for (const layer of ['back','body','head','portrait']) layers[layer] = ctx(C(800,1000))
 
   // 圖示按鈕保留滑鼠提示與螢幕閱讀器名稱。
   function label(button, icon, name) {
@@ -17,7 +17,7 @@
   // 只在第一次進入房間時建立初始狀態。
   function initial() {
     return {
-      bath: {}, bed: {pajamas:1, quilt:0}, beauty: {polish:-1},
+      pet: {action:6}, bath: {}, bed: {remaining:[], quilt:0}, beauty: {polish:-1},
       cook: {page:0, recipe:-1, added:[], ready:false}, play: {toy:2, count:0, bubbles:[], tracks:[]},
       garden: {crop:'tulip', growth:0}
     }
@@ -29,7 +29,8 @@
     const outfit = states[id].slice()
     outfit[4] = 0
     if (key === 'bath' || key === 'bed') outfit[3] = 0
-    draw(outfit, layers)
+    if (key === 'pet') draw(outfit,null,layers.portrait)
+    else draw(outfit, layers)
   }
 
   // 每顆泡泡分別抽取速度及起點，保留間隔，方便小朋友點選。
@@ -55,6 +56,7 @@
   function animate(effect, ambientOnly = false) {
     cancelAnimationFrame(animation)
     const start = performance.now()
+    const duration = key === 'pet' ? petSettings.duration[state.action] : homeSettings.actionMs
     let previous = start
     // 靜態偏好下仍短暫顯示操作結果。
     function tick(now) {
@@ -62,8 +64,8 @@
       const floating = key === 'play' && state.toy === 3 && state.bubbles.length && !reduce.matches
       if (floating) driftBubbles(Math.min(.08, Math.max(0, now-previous)/1000))
       previous = now
-      const p = ambientOnly ? 1 : Math.min(1, Math.max(0, (now-start)/homeSettings.actionMs))
-      const ambient = !reduce.matches && roomMagic.active(key, state)
+      const p = ambientOnly ? 1 : Math.min(1, Math.max(0, (now-start)/duration))
+      const ambient = !reduce.matches && (roomMagic.active(key, state) || (key === 'pet' && state.sleep))
       if (p === 1) state.comb = state.teeth = false
       // 以完整路程的速度前進，途中折返時只走剩下的距離。
       if (key === 'play' && state.toy < 2) {
@@ -71,7 +73,8 @@
         track.position = reduce.matches ? track.target :
           track.start + Math.sign(track.target-track.start)*Math.min(p,Math.abs(track.target-track.start))
       }
-      scenery(key, state, layers, reduce.matches ? 1 : p, p < 1 ? effect : '')
+      const still = key === 'pet' && p < 1 ? .45 : 1
+      scenery(key, state, layers, reduce.matches ? still : p, p < 1 ? effect : '')
       if (p < 1 || floating || ambient) animation = requestAnimationFrame(tick)
     }
     animation = requestAnimationFrame(tick)
@@ -87,10 +90,20 @@
     return i === 3 ? 'rinse' : ''
   }
 
+  // 每位娃娃獨立抽完一輪才補滿，跨輪也避開身上的睡衣。
+  function changePajamas() {
+    if (!state.remaining.length) state.remaining = [...homeSettings.pajamas]
+    const choices = state.remaining.slice()
+    const last = choices.indexOf(state.pajamas)
+    if (last >= 0 && choices.length > 1) choices.splice(last,1)
+    state.pajamas = choices[Math.floor(Math.random()*choices.length)]
+    state.remaining.splice(state.remaining.indexOf(state.pajamas),1)
+  }
+
   // 首次點棉被先蓋上，再點換款。睡覺蓋被，起床掀被。
   function rest(i) {
     if (i === 0) {
-      state.pajamas = state.pajamas === 1 ? 2 : 1
+      changePajamas()
     }
     if (i === 1) {
       if (state.covered) state.quilt = (state.quilt+1)%homeSettings.quilts.length
@@ -223,9 +236,29 @@
     }
   }
 
+  // 選擇夥伴後立即換圖，清掉前一隻的睡眠與動畫。
+  function selectPet(index) {
+    pets.choose(index)
+    state.sleep = false
+    state.action = 6
+    showTools()
+    animate('')
+  }
+
+  // 不限制操作順序，睡著時點任何照護工具都會醒來。
+  function care(i) {
+    const wasSleeping = state.sleep
+    state.sleep = i === 5 && !wasSleeping
+    state.action = i === 5 && !state.sleep ? 6 : i
+    if (i === 5 || wasSleeping) {
+      pets.controls(state,selectPet)
+    }
+    return ''
+  }
+
   // 觸發目前房間的指定工具。
   function use(i) {
-    const actions = {bath:wash, bed:rest, beauty:styleDoll, cook, play, garden:grow}
+    const actions = {pet:care, bath:wash, bed:rest, beauty:styleDoll, cook, play, garden:grow}
     const effect = actions[key](i)
     if (!home.open) return
     guide()
@@ -256,6 +289,7 @@
       button.onclick = use.bind(null,i)
       $('#tools').append(button)
     }
+    if (key === 'pet') pets.controls(state,selectPet)
     guide()
   }
 
@@ -268,8 +302,13 @@
     state = visits.get(id)[key]
     // 每次進臥室都先醒著展示睡衣，保留上次挑選的款式。
     if (key === 'bed') {
+      if (!state.pajamas) changePajamas()
       state.sleep = false
       state.covered = false
+    }
+    if (key === 'pet') {
+      state.sleep = false
+      state.action = 6
     }
     prepare()
     showTools()
@@ -280,6 +319,10 @@
 
   // 點場景可直接操作常用工具，也能瞄準泡泡。
   scene.onclick = function touch(event) {
+    if (key === 'pet') {
+      if (pets.current()) use(state.sleep ? 5 : event.offsetX*800/scene.clientWidth < 390 ? 4 : 6)
+      return
+    }
     if (key === 'play' && state.toy === 3) {
       const x = event.offsetX*800/scene.clientWidth
       const y = event.offsetY*840/scene.clientHeight

@@ -45,7 +45,8 @@ const scenery = (() => {
     if (key === 'garden') {
       icon('sun', 110, 110, 130)
       icon('cloud', 655, 133, 160)
-      icon('tree', 100, 414, 268)
+      icon('tree', 100, pets.current() ? 260 : 414, 268)
+      if (pets.current()) box(-55, 437, 286, 141, '#9ddd85', 72)
       box(-60, 520, 920, 400, '#9ddd85', 135)
       for (let i=0; i<16; i++) icon('flower', i*53, 560+i%3*40, 32)
       return
@@ -87,8 +88,7 @@ const scenery = (() => {
   // 睡衣覆蓋原服裝，睡眠與笑容使用原本的表情模組。
   function doll(key, state, layers, happy) {
     if (key === 'bed') {
-      const suit = state.pajamas === 1 ? 'mint-suit' : 'moon-suit'
-      d.drawImage(homeArt.get(suit), 183, 438, 434, 408)
+      d.drawImage(homeArt.get(state.pajamas), 183, 438, 434, 408)
     } else if (key === 'bath') {
       // 浴巾蓋到水面，避免原本的裙襬穿出澡盆。
       box(241, 443, 318, 172, '#fff7e9', 80)
@@ -230,7 +230,7 @@ const scenery = (() => {
     if (s.toy === 0) {
       const position = s.tracks[0].position
       const bounce = Math.abs(Math.sin(position*2*Math.PI))
-      icon('ball', 140+510*position, 713-300*bounce, 202)
+      icon('ball', 140+510*position, 713-(pets.current() ? 203 : 300)*bounce, 202)
     }
     if (s.toy === 1) {
       const {position, target} = s.tracks[1]
@@ -273,6 +273,7 @@ const scenery = (() => {
   // 合成目前房間、角色和短暫的動作回饋。
   function paint(key, state, layers, progress = 1, effect = '') {
     const wave = Math.sin(progress*Math.PI*4)
+    if (key === 'pet') return pets.room(d,state,layers,progress)
     backdrop(key, state)
     doll(key, state, layers, progress < .72)
     const rooms = {bath, bed, beauty, cook, play, garden}
@@ -281,6 +282,7 @@ const scenery = (() => {
     else if (effect === 'drop') {
       for (let i=0; i<12; i++) icon('drop', 93+i*54, 150+(progress*510+i*81)%480, 44)
     } else if (effect) icon(effect, 657, 405-progress*154, 96)
+    pets.visit(d,key,state,progress)
     roomMagic.draw(key, state, progress, effect)
   }
   return paint

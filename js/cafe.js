@@ -76,6 +76,7 @@
       expression(brush, id, 1, 1)
     }
     brush.restore()
+    pets.visit(brush,'cafe',null,t)
     if (t > 0.52) {
       paintPicture(brush, 'hearts', 635, 360 - t*170, 94)
     }

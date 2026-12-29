@@ -154,7 +154,8 @@ const roomMagic = (() => {
       d.fill()
       star(58+i*63,490+90*Math.sin(i+t*.6),7+5*Math.sin(t*2+i*4),'#fff99d',i)
     }
-    d.translate(178+112*Math.sin(t*.68),425+53*Math.sin(t*1.4))
+    if (pets.current()) d.translate(114+54*Math.sin(t/.9),244+26*Math.sin(t*1.4))
+    else d.translate(178+112*Math.sin(t*.68),425+53*Math.sin(t*1.4))
     d.rotate(.22*Math.sin(t))
     const wing = .35+.65*Math.abs(Math.cos(t*5))
     for (const side of [-1,1]) {

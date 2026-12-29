@@ -2,7 +2,10 @@
 const $=s=>document.querySelector(s),C=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h}),ctx=c=>c.getContext('2d'),stage=$('#stage'),g=ctx(stage),names=catalog[0].map(item=>item.name)
 const art=[]
 async function loadArt(directory){
- const rows=await Promise.all(catalog.map(row=>Promise.all(row.map(async item=>{
+ // 最後一列供本機合照使用，不影響衣櫥分類。
+ const portraits = []
+ for (const pet of petList) portraits.push({path:picturePath(pet.key)})
+ const rows=await Promise.all([...catalog,portraits].map(row=>Promise.all(row.map(async item=>{
  if(!item.path)return null
  let img=new Image(),url=item.path
  if(directory){
@@ -45,11 +48,12 @@ let id=dollOrder[0],tab=1,timer
 revealLook()
 try{Object.assign(fav,JSON.parse(localStorage.candyV1))}catch{}
 function msg(s){clearTimeout(timer);$('#note').textContent=s;timer=setTimeout(()=>$('#note').textContent=t('{name} 的試衣間',t(names[id])),settings.messageMs)}
-function change(s){hist[id].push(states[id]);states[id]=s;revealLook();render();animateDoll(true)}
+function change(s){hist[id].push(states[id]);states[id]=s;revealLook();render();pets.cheer();animateDoll(true)}
 function set(k,v){let s=states[id].slice();s[k]=v;change(s)}
 function btn(parent,label,click,on=false,item){let a=document.createElement('button');label=t(label);a.onclick=click;a.className=on?'on':'';if(item)a.append(item.cloneNode());if(item?.getContext)ctx(a.firstChild).drawImage(item,0,0);else if(item)a.firstChild.textContent=item.textContent;a.title=label;a.setAttribute('aria-label',label);a.setAttribute('aria-pressed',String(on));if(!['#grid','#tabs'].includes(parent))a.append(label);$(parent).append(a);return a}
 function render(){
 stopDance()
+pets.sync()
 let s=states[id];clearTimeout(timer);$('#note').textContent=t('{name} 的試衣間',t(names[id]))
 for(let el of ['#tabs','#grid','#extra'])$(el).replaceChildren()
 showDolls()
@@ -68,17 +72,22 @@ if(removable){
 }
 if(tab===5||tab===1){let k=tab===5?7:8;settings.palette.forEach(({chip:c,name},i)=>{let a=btn('#extra',i?'':'↺',()=>set(k,i),s[k]===i);a.classList.add('swatch');if(!i)a.replaceChildren(picture('reset'));a.style.background=c;a.title=t(name);a.setAttribute('aria-label',a.title)})}
 cancelAnimationFrame(frame);fx.clearRect(0,0,800,1000);draw(s);idle()}
-$('#random').onclick=()=>change([id,...[catalog[1].length,catalog[2].length,21,21,21,colors.length,1,1].map(n=>Math.floor(Math.random()*n))])
+$('#random').onclick=()=>change([id,...[catalog[1].length,catalog[2].length,21,21,21,colors.length,1,1].map(n=>Math.floor(Math.random()*n)),states[id][petSettings.field] ?? 0])
 $('#undo').onclick=()=>{if(hist[id].length){states[id]=hist[id].pop();revealLook();render()}else msg(t('已經是最初的造型囉'))}
-$('#reset').onclick=()=>change(base(id))
+// 重搭只清除服飾，留下娃娃選好的小夥伴。
+$('#reset').onclick = function resetLook() {
+  const look = base(id)
+  look[petSettings.field] = states[id][petSettings.field] ?? 0
+  change(look)
+}
 $('#save').onclick=()=>{fav[id]=states[id];try{localStorage.candyV1=JSON.stringify(fav);msg(t('已收藏 {name} 的這套穿搭 ♡',t(names[id])))}catch{msg(t('本次遊戲已收藏'))}}
 $('#restore').onclick=()=>fav[id]?change(fav[id]):msg(t('先幫這隻娃娃收藏一套吧！'))
 $('#photo').onclick=async()=>{
  let a=document.createElement('a')
- try{a.href=stage.toDataURL()}catch{
+ try{a.href=pets.photo()}catch{
  if(!window.showDirectoryPicker)return alert(t('請使用 Edge 或 Chrome 開啟遊戲來存照片。'))
  if(!confirm(t('瀏覽器需要讀取本機圖片才能合成照片。請選遊戲裡的 assets 資料夾，這次遊戲只需選一次。')))return
- try{let dir=await window.showDirectoryPicker({mode:'read'});await loadArt(dir);stage.width=800;render();a.href=stage.toDataURL()}catch(e){if(e.name!=='AbortError')alert(t('請選擇遊戲內的 assets 資料夾。'));return}
+ try{let dir=await window.showDirectoryPicker({mode:'read'});await loadArt(dir);stage.width=800;render();a.href=pets.photo()}catch(e){if(e.name!=='AbortError')alert(t('請選擇遊戲內的 assets 資料夾。'));return}
  }
  a.download=t('{name}的穿搭.png',t(names[id]));a.click()
 }
@@ -91,17 +100,19 @@ function drawProp(context, outfit, prop) {
   context.drawImage(art[4][prop], x-size*gripX/100, y-size*gripY/100, size, size)
 }
 
-// 依目前穿搭繪製整張照片或跳舞所需的分層。
-function draw(s,parts=null){
-let g=parts?parts.back:ctx(stage)
+// 依目前穿搭繪製舞台、跳舞分層或寵物房透明全身像。
+function draw(s,parts=null,portrait=null){
+let g=portrait ?? (parts?parts.back:ctx(stage))
 let [i,out,shoe,hat,prop,face,bg,hair,hue]=s
 function oval(x,y,w,h,c){g.fillStyle=c;g.beginPath();g.ellipse(x,y,w,h,0,0,7);g.fill()}
 function stamp(c,x,y,size){g.drawImage(c,x-size/2,y-size/2,size,size)}
+if(!portrait){
 let grad=g.createLinearGradient(0,0,0,1000);grad.addColorStop(0,colors[bg]);grad.addColorStop(1,'#fff5e9');g.fillStyle=grad;g.fillRect(0,0,800,1000)
 for(let j=0;j<50;j++)oval((j*173)%800,(j*97)%1000,6,6,'#ffffff88')
 for(let j=0;j<9;j++)oval(j*100,0,69,56,'#ffffffaa')
 for(let [x,y] of [[99,240],[710,390],[125,673],[670,780]])stamp(art[7][0],x,y,48)
 oval(400,899,315,65,'#c583932f');oval(400,881,315,63,'white');oval(400,881,291,51,colors[bg]);oval(400,879,181,30,'#8a524628')
+}
 if(!parts)for(let x of [342,458]){oval(x,755,47,100,'#edd2c1');oval(x,767,44,94,'#fffbf3')}
 function layer(a,y,w,h,k){g.save();if(k)g.filter='hue-rotate('+settings.palette[k].hue+'deg)';g.drawImage(a,400-w/2,y,w,h);g.restore()}
 let a=art[2][shoe];if(!parts)layer(a,884-119,235,119)
