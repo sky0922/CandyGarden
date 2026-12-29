@@ -69,6 +69,21 @@ const homeSettings = {
   drift: {horizontal:55, vertical:74, speed:.48, hitRadius:103}
 }
 
+// 只列畫布需要的圖片，按鈕由瀏覽器在加入畫面時自行載入。
+const roomPictures = {
+  bath: ['shampoo','sponge','rainhead','tub','foam','toothbrush','duck'],
+  bed: [...homeSettings.pajamas,...homeSettings.quilts,'moon','sun','star','sleep','bear','hearts'],
+  beauty: ['hand','lipstick','bow','comb','sparkle'],
+  cook: ['plate','batter','whisk','spoon','bowl','sparkle','arrow','cafe'],
+  play: ['balloon','kite','ball','car','bear','bubble','star','sparkle','trophy',...homeSettings.blocks],
+  garden: ['sun','cloud','tree','flower','sprout','tulip','berry','bunny','carrot','table','vase','strawberries','drop','hearts'],
+  pet: [...petImages,'comb','tub','foam','rainhead','drop','hearts','moon','ball','bubble'],
+  cafe: ['hearts']
+}
+for (const [index,recipe] of homeSettings.recipes.entries()) {
+  roomPictures.cook.push(...recipe.steps,recipe.appliance,recipeCard(index)[0])
+}
+
 // 直接使用餐廳的圖示與菜名，確保選菜、出餐和餵食一致。
 function recipeCard(index) {
   const [course, dish] = homeSettings.recipes[index].dish

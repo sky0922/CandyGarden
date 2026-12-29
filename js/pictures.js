@@ -16,35 +16,59 @@ function picture(name) {
   return image
 }
 
-// 共用場景圖，載入後才開放房間，避免畫布首次顯示缺件。
-async function loadRoomArt() {
-  const files = [
-    ...petImages,
-    'tomato','cheese','broccoli','squash','mushrooms','spaghetti','bread','lettuce','corncob',
-    ...homeSettings.pajamas, ...homeSettings.quilts, 'hand', 'tub', 'foam', 'toothbrush', 'rainhead',
-    'bear', 'car', 'ball', 'blocks', 'bubble', 'duck', 'bunny', 'carrot',
-    'strawberries', 'vase', 'sprout', 'watering', 'tulip', 'berry', 'table', 'basket',
-    'cafe', 'bath', 'bed', 'beauty', 'cook', 'soap', 'shampoo', 'brush',
-    'shower', 'pajamas', 'quilt', 'moon', 'sun', 'comb', 'polish', 'blush',
-    'cake', 'curry', 'shake', 'batter', 'egg', 'bottle', 'rice', 'potato',
-    'ice', 'whisk', 'oven', 'blender', 'pot', 'spoon', 'plate', 'hearts',
-    'donut', 'pudding', 'cone', 'cupcake', 'cookie', 'chocolate', 'pancakes', 'burger',
-    'pizza', 'pasta', 'sushi', 'onigiri', 'sandwich', 'dumpling', 'corn', 'vegetable',
-    'pumpkin', 'noodles', 'oden', 'mushroom', 'milk', 'tea', 'juice', 'green',
-    'cocoa', 'melon', 'grapes', 'banana', 'apple', 'peach', 'cherries', 'kiwi',
-    'bow', 'dice', 'camera', 'gift', 'save', 'reset', 'undo', 'palette',
-    'sponge', 'flower', 'star', 'cloud', 'tree', 'balloon', 'kite', 'drop',
-    'dress', 'shoes', 'crown', 'purse', 'lipstick', 'scene', 'dance', 'close',
-    'check', 'arrow', 'trophy', 'sleep', 'coral', 'yellow', 'mint', 'lilac',
-    'sparkle', 'flour', 'butter', 'bowl', 'pitcher'
-  ]
+let artOwner
+
+// 觀察開啟屬性，分頁已在背景時也不必等到下次畫面更新才釋放資源。
+function onRoomExit(dialog,cleanup) {
+  // 廚房轉到餐廳時，關閉舊視窗不得清掉新視窗的圖片。
+  const observer = new MutationObserver(function checkClosed() {
+    if (dialog.open) return
+    dialog.removeAttribute('aria-busy')
+    cleanup()
+    if (artOwner?.dialog === dialog) {
+      artOwner = null
+      homeArt.clear()
+    }
+    syncWardrobe()
+  })
+  observer.observe(dialog,{attributes:true,attributeFilter:['open']})
+}
+
+// 依房間與目前夥伴準備圖片，等待期間仍可關閉；過期請求不能覆蓋新場景。
+async function openWithArt(dialog,key) {
+  const ticket = {dialog}
+  artOwner = ticket
+  homeArt.clear()
+  dialog.setAttribute('aria-busy','true')
+  dialog.showModal()
+  syncWardrobe()
+  const names = new Set(roomPictures[key])
+  const pet = pets.current()
+  if (pet && ['cafe','bed','play','garden'].includes(key)) {
+    names.add(pet.key)
+    names.add(pet.key+'-joy')
+    if (key === 'bed') names.add(pet.key+'-nap')
+    if (key === 'cafe') names.add(pet.key+'-food')
+  }
   const ready = []
-  for (const name of files) {
+  for (const name of names) {
     const image = picture(name)
-    homeArt.set(name, image)
+    homeArt.set(name,image)
     ready.push(image.decode())
   }
-  await Promise.all(ready)
+  try {
+    await Promise.all(ready)
+    return ticket === artOwner && dialog.open
+  } catch (error) {
+    if (ticket === artOwner && dialog.open) {
+      dialog.close()
+      msg(t('找不到圖片，請先解壓縮完整資料夾'))
+      console.error(error)
+    }
+    return false
+  } finally {
+    if (ticket === artOwner) dialog.removeAttribute('aria-busy')
+  }
 }
 
 // 圖片中心對準指定位置，大小以畫布像素計算。

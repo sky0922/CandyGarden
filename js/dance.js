@@ -29,11 +29,17 @@ danceButton.onclick = function toggleDance() {
   const shoes = art[2][states[id][2]]
   const startTime = performance.now()
   const config = settings.dance
+  let lastDraw = -Infinity
 
   // 使用實際經過時間，避免低幀率讓播放時間延長。
   function step(now) {
     const elapsed = now - startTime
-    if (elapsed >= config.maxDurationMs) return stopDance()
+    if (activity.paused || elapsed >= config.maxDurationMs) return stopDance()
+    if (now-lastDraw < activity.interval-0.5) {
+      danceFrame = requestAnimationFrame(step)
+      return
+    }
+    lastDraw = now
     const beat = elapsed*config.bpm/60000
     const phase = beat*Math.PI
     const scale = reduce.matches ? 0.25 : 1

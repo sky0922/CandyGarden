@@ -50,6 +50,8 @@ section>canvas{height:clamp(410px,calc(100vh - 264px),735px)}
 section>canvas{grid-area:1/1}#stage{cursor:pointer}#stage+canvas{pointer-events:none}
 
 #dance{position:absolute;right:4%;bottom:5%;width:60px;height:60px;border-radius:50%;padding:6px;border:3px solid #ff97bb;background:#fff9fd;box-shadow:0 4px #dd658c;z-index:1}
+/* 失焦或掛機時立即結束按鈕過場。 */
+html[data-activity=paused] button {transition:none !important}
 #dance img{width:100%;display:block}
 #dance[aria-pressed=true]{background:#ed598a;border-color:white}
 #dance[aria-pressed=true] img{display:none}

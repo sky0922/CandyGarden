@@ -61,13 +61,20 @@ stage.after(effects)
 const fx=effects.getContext('2d'),reduce=matchMedia('(prefers-reduced-motion: reduce)')
 let headBox,frame,blinkTimer
 const {blink:eyes,smile:grin,magic:spellConfig}=settings
+// 開房間時不在對話框後方播放待機或換裝特效。
+function wardrobeActive() {
+  return !activity.paused && !activity.interval && !danceFrame && !document.querySelector('dialog[open]')
+}
+
+// 只在玩家使用衣櫃時安排下一次眨眼。
 function idle(){
  clearTimeout(blinkTimer)
- if(!eyes.enabled||reduce.matches||document.hidden)return
+ if(!eyes.enabled||reduce.matches||!wardrobeActive())return
  blinkTimer=setTimeout(()=>animateDoll(false),eyes.minMs+Math.random()*(eyes.maxMs-eyes.minMs))
 }
+// 在前景播放表情和換裝特效。
 function animateDoll(magic){
- if(danceFrame)return
+ if(!wardrobeActive())return
  cancelAnimationFrame(frame);clearTimeout(blinkTimer)
  fx.clearRect(0,0,800,1000)
  if(reduce.matches||!headBox||document.hidden)return
@@ -122,7 +129,15 @@ function spell(t){
   fx.fill();fx.restore()
  }
 }
-document.addEventListener('visibilitychange',()=>{if(document.hidden){stopDance();cancelAnimationFrame(frame);clearTimeout(blinkTimer)}else idle();fx.clearRect(0,0,800,1000)})
+// 回到衣櫃只恢復眨眼，不自動重新跳舞。
+function syncWardrobe() {
+  if (activity.paused || document.querySelector('dialog[open]')) stopDance()
+  cancelAnimationFrame(frame)
+  clearTimeout(blinkTimer)
+  fx.clearRect(0,0,800,1000)
+  if (headBox && wardrobeActive()) idle()
+}
+document.addEventListener('candy-activity',syncWardrobe)
 reduce.addEventListener('change',()=>{if(!reduce.matches)idle()})
 if(spellConfig.onClick)stage.addEventListener('click',()=>animateDoll(true))
 start()

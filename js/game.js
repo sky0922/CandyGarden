@@ -1,6 +1,7 @@
 
 const $=s=>document.querySelector(s),C=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h}),ctx=c=>c.getContext('2d'),stage=$('#stage'),g=ctx(stage),names=catalog[0].map(item=>item.name)
 const art=[]
+// 衣櫃保留可直接繪製的圖片，只有裁切或本機授權合照需要複製像素。
 async function loadArt(directory){
  // 最後一列供本機合照使用，不影響衣櫥分類。
  const portraits = []
@@ -15,6 +16,7 @@ async function loadArt(directory){
  url=URL.createObjectURL(await (await dir.getFileHandle(parts.at(-1))).getFile())
  }
  img.src=url;await img.decode()
+ if(!item.crop && !directory)return img
  // 預覽與實際穿搭共用裁切結果，排除原圖邊緣殘留的圖案。
  const [left,top,width,height] = item.crop || [0,0,img.width,img.height]
  const c = C(width,height)
@@ -24,13 +26,12 @@ async function loadArt(directory){
  }))))
  art.splice(0,art.length,...rows)
 }
-// 衣櫥先開放操作，房間圖示全部解碼後再啟用入口。
+// 衣櫥就緒後開放入口，房間圖片等進房時才載入。
 async function start() {
   try {
     await loadArt()
     render()
     danceButton.disabled = false
-    await loadRoomArt()
     $('#visit').disabled = false
   } catch (error) {
     $('#note').textContent = t('找不到圖片，請先解壓縮完整資料夾')
@@ -48,9 +49,44 @@ let id=dollOrder[0],tab=1,timer
 revealLook()
 try{Object.assign(fav,JSON.parse(localStorage.candyV1))}catch{}
 function msg(s){clearTimeout(timer);$('#note').textContent=s;timer=setTimeout(()=>$('#note').textContent=t('{name} 的試衣間',t(names[id])),settings.messageMs)}
-function change(s){hist[id].push(states[id]);states[id]=s;revealLook();render();pets.cheer();animateDoll(true)}
+// 每位娃娃的寵物與穿搭共用復原上限，不更動已收藏的造型。
+function rememberLook() {
+  const history = hist[id]
+  history.push(states[id])
+  if (history.length > settings.historyLimit) history.shift()
+}
+
+// 套用新穿搭並更新展示區。
+function change(s) {
+  rememberLook()
+  states[id] = s
+  revealLook()
+  render()
+  pets.cheer()
+  animateDoll(true)
+}
 function set(k,v){let s=states[id].slice();s[k]=v;change(s)}
-function btn(parent,label,click,on=false,item){let a=document.createElement('button');label=t(label);a.onclick=click;a.className=on?'on':'';if(item)a.append(item.cloneNode());if(item?.getContext)ctx(a.firstChild).drawImage(item,0,0);else if(item)a.firstChild.textContent=item.textContent;a.title=label;a.setAttribute('aria-label',label);a.setAttribute('aria-pressed',String(on));if(!['#grid','#tabs'].includes(parent))a.append(label);$(parent).append(a);return a}
+// 按鈕只建立縮圖，不為每次換裝複製數十張全尺寸畫布。
+function btn(parent,label,click,on=false,item) {
+  const button = document.createElement('button')
+  label = t(label)
+  button.onclick = click
+  button.className = on ? 'on' : ''
+  if (item instanceof HTMLCanvasElement || item instanceof HTMLImageElement) {
+    const scale = Math.min(1,settings.thumbnailPixels/Math.max(item.width,item.height))
+    const preview = C(Math.round(item.width*scale),Math.round(item.height*scale))
+    ctx(preview).drawImage(item,0,0,preview.width,preview.height)
+    button.append(preview)
+  } else if (item) {
+    button.append(item.cloneNode(true))
+  }
+  button.title = label
+  button.setAttribute('aria-label',label)
+  button.setAttribute('aria-pressed',String(on))
+  if (parent !== '#grid' && parent !== '#tabs') button.append(label)
+  $(parent).append(button)
+  return button
+}
 function render(){
 stopDance()
 pets.sync()

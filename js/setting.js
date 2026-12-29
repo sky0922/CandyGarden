@@ -1,6 +1,9 @@
 // 糖果夢幻衣櫥｜修改後存檔，再按 Ctrl + F5 重新載入。
 // 時間單位為毫秒，1000 = 1 秒。true 開啟，false 關閉。顏色用 #RRGGBB。
 const settings = {
+  activity: {slowMs:30000, stopMs:60000, idleFps:15},
+  historyLimit: 30,
+  thumbnailPixels: 208, // 衣櫃預覽最長邊，保留兩倍顯示密度
   dollsPerPage: 8,
   itemsPerPage: 20,
   dance: {

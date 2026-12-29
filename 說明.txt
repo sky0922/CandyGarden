@@ -5,7 +5,9 @@
 
 換圖方式
 assets/heads 是頭像，clothes 是服裝，shoes 是鞋子，hats 是頭飾，props 是手拿，makeup 是美容，衣櫥展示區與戳泡泡共用 home/sparkle.png。
-assets/home 存放按鈕、房間、玩具和食物的獨立透明 PNG，js/pictures.js 管理圖片清單與載入。
+assets/home 存放按鈕、房間、玩具和食物的獨立透明 PNG，js/home-data.js 的 roomPictures 列出各房間畫布用圖，js/pictures.js 進房才解碼，離房釋放。新增場景圖片請同步更新清單。
+js/activity.js 依 js/setting.js 的 activity 管理省電。停用操作 30 秒後房間降至每秒最多 15 幀，60 秒、切分頁、最小化或失焦後停止。回到前景操作才喚醒，跳舞需要重新按。historyLimit 限每位娃娃 30 步，thumbnailPixels 控制縮圖。
+測試時開啟花園閒置一分鐘，確認畫面停止後點按可繼續。快速開關房間、切換分頁、廚房送餐後確認圖片正常。連換 31 次造型後復原 30 步，再重新載入檢查收藏。
 可將同名 PNG 替換成透明背景、相同比例的圖檔，重新整理即可。編輯 js/catalog.js 可更改名稱和路徑。
 js/game.js 負責操作與合成，css/style.css 負責版面。20 種背景由 js/setting.js 的 backgrounds 搭配 js/catalog.js 名稱及 js/languages.js 翻譯，請依序追加。
 服裝的掌心位置與道具握點在 js/setting.js 的 hands、grips。小鴨雨衣在 js/catalog.js 用 crop 排除左邊殘圖，換成置中的新圖時請移除該欄。測試換裝、手拿、跳舞及收藏還原時，確認道具對準手掌且背景一致。

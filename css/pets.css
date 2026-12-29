@@ -35,6 +35,12 @@
   #companion.joy img,#companion.joy::after {animation:none}
   #companion.joy::after {opacity:1}
 }
+/* 暫停後保留寵物坐姿，靜止時不占用動畫圖層。 */
+:is(html[data-activity=paused],html[data-activity=slow],body:has(dialog[open])) #companion,
+:is(html[data-activity=paused],html[data-activity=slow],body:has(dialog[open])) #companion img,
+:is(html[data-activity=paused],html[data-activity=slow],body:has(dialog[open])) #companion::after {
+  animation:none !important;
+}
 #rooms button {min-width:0}
 @media(max-height:520px) and (orientation:landscape) {
   #home[data-room=pet] #scene {width:min(68vw,calc(84dvh - 66px))}

@@ -99,7 +99,7 @@
 
   // 一次只吃一口，依照偏好縮短動態效果。
   function feed(from) {
-    if (animation || !meal.left) return
+    if (activity.paused || animation || !meal.left) return
     const box = guest.getBoundingClientRect()
     const dish = plate.getBoundingClientRect()
     const x = from?.clientX ?? dish.left + dish.width / 2
@@ -136,7 +136,8 @@
   function cancelDrag() {
     drag = null
     food.hidden = true
-    if (room.open) serve()
+    if (!room.open || room.hasAttribute('aria-busy')) return
+    serve()
     paint()
   }
 
@@ -175,24 +176,24 @@
   }
 
   // 依目前娃娃取回餐點並計算嘴巴中心。
-  $('#visit').onclick = function enter() {
+  async function enter(dish) {
     cancelAnimationFrame(animation)
     animation = null
     drag = null
     food.hidden = true
-    stopDance()
+    if (!await openWithArt(room,'cafe')) return
     draw(states[id])
     mouth = {x: 400 + headBox.w / 200, y: headBox.y + headBox.h * features[id][5] / 200}
     meal = meals.get(id) || {course: 0, index: 0, left: config.bites, total: 0}
     meals.set(id, meal)
-    room.showModal()
     refreshMenu()
+    if (dish) order(...dish)
     paint()
   }
 
   // 重新顯示目前餐點，不重設進食進度。
   function refreshMenu() {
-    if (!room.open) return
+    if (!room.open || room.hasAttribute("aria-busy")) return
     $('#customer').textContent = t('{name} 的飽足度', t(names[id]))
     message.textContent = t(meal.left ? config.welcome : config.finished)
     showMenu()
@@ -202,20 +203,34 @@
 
   // 廚房完成料理後，直接送到目前娃娃的餐盤。
   document.addEventListener('candy-serve', function serveRecipe(event) {
-    $('#visit').click()
-    order(...event.detail)
+    enter(event.detail)
+  })
+
+  $('#visit').onclick = enter.bind(null,null)
+
+  // 暫停時結束已扣除份量的那一口，取消尚未放手的拖曳。
+  document.addEventListener('candy-activity', function restCafe() {
+    if (!activity.paused || !room.open || room.hasAttribute('aria-busy')) return
+    if (animation || drag) {
+      cancelAnimationFrame(animation)
+      animation = null
+      cancelDrag()
+      showMenu()
+    }
   })
 
   $('#leave').onclick = room.close.bind(room)
   // 離開時停止動畫，避免切換娃娃後仍繪製上一位。
-  room.onclose = function leave() {
-    if (room.open) return
+  onRoomExit(room, function leave() {
     cancelAnimationFrame(animation)
     animation = null
-    cancelDrag()
-  }
+    drag = null
+    food.hidden = true
+    guest.width = 800
+    for (const node of [plate,food,$('#courses'),$('#dishes')]) node.replaceChildren()
+  })
   // 旋轉手機時依桌面寬度調整食物。
   window.addEventListener('resize', function fitPlate() {
-    if (room.open) serve()
+    if (room.open && !room.hasAttribute("aria-busy")) serve()
   })
 }

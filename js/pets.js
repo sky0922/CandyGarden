@@ -35,7 +35,7 @@ const pets = (() => {
 
   // 輕觸或換裝時，舉爪兩次並飄出愛心。
   function cheer() {
-    if (!shown) return
+    if (!shown || activity.paused || document.querySelector('dialog[open]')) return
     clearTimeout(timer)
     button.firstChild.src = picturePath(shown.key+'-joy')
     button.classList.remove('joy')
@@ -53,7 +53,7 @@ const pets = (() => {
   // 讓使用者可以還原上一個選擇，保留原穿搭的所有欄位。
   function choose(index) {
     if ((states[id][petSettings.field] ?? 0) === index) return
-    hist[id].push(states[id])
+    rememberLook()
     states[id] = states[id].slice()
     states[id][petSettings.field] = index
     sync()
@@ -206,6 +206,12 @@ const pets = (() => {
   }
 
   button.style.setProperty('--pet-beat',60/settings.dance.bpm+'s')
+  // 暫停時清掉短暫的舉爪動作。
+  document.addEventListener('candy-activity', function restPet() {
+    if (!activity.paused) return
+    clearTimeout(timer)
+    syncPose()
+  })
   button.onclick = cheer
   new ResizeObserver(fit).observe(stage)
   return {current,choose,sync,cheer,photo,visit,controls,room}

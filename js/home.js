@@ -3,9 +3,26 @@
   const home = $('#home')
   const scene = $('#scene')
   const visits = new Map()
-  const layers = {}
-  let key, state, animation
-  for (const layer of ['back','body','head','portrait']) layers[layer] = ctx(C(800,1000))
+  let layers = {}
+  let key, state, animation, delay, resumeFrame
+
+  // 移除待執行的繪圖工作，暫停時只保留下一幀的函式。
+  function cancelDraw() {
+    cancelAnimationFrame(animation)
+    clearTimeout(delay)
+  }
+
+  // 閒置後用延時計時器降低排程次數，完全暫停後不再喚醒。
+  function scheduleDraw() {
+    if (!resumeFrame || activity.paused || !home.open) return
+    animation = requestAnimationFrame(resumeFrame)
+  }
+
+  // 只在仍有動作的房間恢復繪製，靜態房間不需更新。
+  document.addEventListener('candy-activity', function syncRoom() {
+    cancelDraw()
+    scheduleDraw()
+  })
 
   // 圖示按鈕保留滑鼠提示與螢幕閱讀器名稱。
   function label(button, icon, name) {
@@ -25,7 +42,11 @@
 
   // 重新取得娃娃分層，不修改衣櫥的收藏與照片。
   function prepare() {
-    for (const layer of Object.values(layers)) layer.clearRect(0,0,800,1000)
+    const needed = key === 'pet' ? ['portrait'] : ['back','body','head']
+    for (const name of needed) {
+      layers[name] ??= ctx(C(800,1000))
+      layers[name].clearRect(0,0,800,1000)
+    }
     const outfit = states[id].slice()
     outfit[4] = 0
     if (key === 'bath' || key === 'bed') outfit[3] = 0
@@ -54,13 +75,13 @@
 
   // 只播放最新動作，避免快速點擊造成多組動畫重疊。
   function animate(effect, ambientOnly = false) {
-    cancelAnimationFrame(animation)
+    cancelDraw()
     const start = performance.now()
     const duration = key === 'pet' ? petSettings.duration[state.action] : homeSettings.actionMs
     let previous = start
     // 靜態偏好下仍短暫顯示操作結果。
     function tick(now) {
-      if (!home.open) return
+      if (!home.open || activity.paused) return
       const floating = key === 'play' && state.toy === 3 && state.bubbles.length && !reduce.matches
       if (floating) driftBubbles(Math.min(.08, Math.max(0, now-previous)/1000))
       previous = now
@@ -75,9 +96,16 @@
       }
       const still = key === 'pet' && p < 1 ? .45 : 1
       scenery(key, state, layers, reduce.matches ? still : p, p < 1 ? effect : '')
-      if (p < 1 || floating || ambient) animation = requestAnimationFrame(tick)
+      if (p === 1 && !floating && !ambient) {
+        resumeFrame = null
+      } else if (activity.interval) {
+        delay = setTimeout(scheduleDraw,activity.interval-1)
+      } else {
+        scheduleDraw()
+      }
     }
-    animation = requestAnimationFrame(tick)
+    resumeFrame = tick
+    scheduleDraw()
   }
 
   // 洗澡增加水面泡沫，沖水清除額外泡沫與洗髮泡沫。
@@ -268,7 +296,8 @@
   // 翻頁只換桌上的樣品，保留娃娃原本的餐廳進度。
   function turnRecipes(page) {
     state.page = page
-    cancelAnimationFrame(animation)
+    cancelDraw()
+    resumeFrame = null
     showTools()
     scenery(key,state,layers)
   }
@@ -294,9 +323,11 @@
   }
 
   // 進房前停止跳舞，還原這位娃娃的上次進度。
-  function openRoom(roomKey) {
-    stopDance()
-    cancelAnimationFrame(animation)
+  async function openRoom(roomKey) {
+    cancelDraw()
+    resumeFrame = null
+    layers = {}
+    if (!await openWithArt(home,roomKey)) return
     key = roomKey
     if (!visits.has(id)) visits.set(id, initial())
     state = visits.get(id)[key]
@@ -312,13 +343,13 @@
     }
     prepare()
     showTools()
-    home.showModal()
     scenery(key, state, layers)
     if (roomMagic.active(key,state) || (key === 'play' && state.toy === 3)) animate('', true)
   }
 
   // 點場景可直接操作常用工具，也能瞄準泡泡。
   scene.onclick = function touch(event) {
+    if (home.hasAttribute('aria-busy')) return
     if (key === 'pet') {
       if (pets.current()) use(state.sleep ? 5 : event.offsetX*800/scene.clientWidth < 390 ? 4 : 6)
       return
@@ -380,7 +411,7 @@
     use(defaults[key])
   }
 
-  // 入口共用餐廳的素材載入狀態。
+  // 各入口等衣櫃準備完畢才開放。
   function syncReady() {
     for (const button of document.querySelectorAll('#rooms button:not(#visit)')) {
       button.disabled = $('#visit').disabled
@@ -402,7 +433,7 @@
     for (const [name, room] of Object.entries(roomData)) {
       label($('#room-'+name),room.icon,room.name)
     }
-    if (home.open) showTools()
+    if (home.open && !home.hasAttribute('aria-busy')) showTools()
   }
 
   for (const name of Object.keys(roomData)) {
@@ -413,12 +444,16 @@
   }
   $('#back').onclick = home.close.bind(home)
   // 離開房間時移除暫時動作。
-  home.onclose = function finish() {
-    if (home.open || !state) return
+  onRoomExit(home, function finish() {
     roomMagic.clear()
-    cancelAnimationFrame(animation)
-    state.comb = state.teeth = false
-  }
+    cancelDraw()
+    resumeFrame = null
+    layers = {}
+    scene.width = 800
+    $('#tools').replaceChildren()
+    $('#roomName').replaceChildren()
+    if (state) state.comb = state.teeth = false
+  })
   document.addEventListener('candy-language',translateHome)
   new MutationObserver(syncReady).observe($('#visit'),{attributes:true,attributeFilter:['disabled']})
   translateHome()
