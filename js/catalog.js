@@ -358,6 +358,46 @@ const catalog = [
     {
       "name": "雪山探險家",
       "path": "assets/clothes/50.png"
+    },
+    {
+      "name": "星環太空人",
+      "path": "assets/clothes/51.png"
+    },
+    {
+      "name": "黑金船長",
+      "path": "assets/clothes/52.png"
+    },
+    {
+      "name": "淘氣小鯊魚",
+      "path": "assets/clothes/53.png"
+    },
+    {
+      "name": "紅格吊帶褲",
+      "path": "assets/clothes/54.png"
+    },
+    {
+      "name": "海風水手服",
+      "path": "assets/clothes/55.png"
+    },
+    {
+      "name": "綠龍連帽衫",
+      "path": "assets/clothes/56.png"
+    },
+    {
+      "name": "熊貓連帽衫",
+      "path": "assets/clothes/57.png"
+    },
+    {
+      "name": "紫金小王子",
+      "path": "assets/clothes/58.png"
+    },
+    {
+      "name": "虎斑小老虎",
+      "path": "assets/clothes/59.png"
+    },
+    {
+      "name": "西部小牛仔",
+      "path": "assets/clothes/60.png"
     }
   ],
   [
@@ -560,6 +600,46 @@ const catalog = [
     {
       "name": "冰藍雪靴",
       "path": "assets/shoes/50.png"
+    },
+    {
+      "name": "星環太空靴",
+      "path": "assets/shoes/51.png"
+    },
+    {
+      "name": "金扣船長靴",
+      "path": "assets/shoes/52.png"
+    },
+    {
+      "name": "鯊魚尖牙鞋",
+      "path": "assets/shoes/53.png"
+    },
+    {
+      "name": "紅格牛仔靴",
+      "path": "assets/shoes/54.png"
+    },
+    {
+      "name": "船錨帆布鞋",
+      "path": "assets/shoes/55.png"
+    },
+    {
+      "name": "恐龍爪爪鞋",
+      "path": "assets/shoes/56.png"
+    },
+    {
+      "name": "熊貓毛球鞋",
+      "path": "assets/shoes/57.png"
+    },
+    {
+      "name": "皇冠禮靴",
+      "path": "assets/shoes/58.png"
+    },
+    {
+      "name": "虎耳運動鞋",
+      "path": "assets/shoes/59.png"
+    },
+    {
+      "name": "星章牛仔靴",
+      "path": "assets/shoes/60.png"
     }
   ],
   [
